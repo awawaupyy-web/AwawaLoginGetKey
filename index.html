@@ -249,18 +249,124 @@
             cursor: pointer;
         }
         .modal-box h3 {
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             font-size: 18px;
             letter-spacing: -0.02em;
             color: var(--text);
         }
+
+        /* === MINI LIVE PREVIEW IN SETTING === */
+        .preview-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .preview-badge {
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #eef2ff;
+            color: #1d4ed8;
+            font-size: 10px;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+        .mini-preview-stage {
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border);
+            background: linear-gradient(160deg, #1d4ed8 0%, #0f172a 65%, #070b14 100%);
+            display: flex;
+            justify-content: center;
+        }
+        .mini-preview-card {
+            width: 100%;
+            max-width: 268px;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 20px;
+            padding: 14px 14px 12px;
+            text-align: center;
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.32);
+            position: relative;
+            transition: border-radius 0.2s ease;
+        }
+        .mini-preview-top {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 2px;
+        }
+        .mini-lang-pill {
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+        .mini-logo {
+            width: 42px;
+            height: 42px;
+            margin: 0 auto 8px;
+            border-radius: 12px;
+            background: #f1f5f9;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-size: 20px;
+        }
+        .mini-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+        .mini-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.2;
+            margin-bottom: 3px;
+        }
+        .mini-sub {
+            font-size: 10.5px;
+            color: #64748b;
+            margin-bottom: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .mini-btn {
+            width: 100%;
+            padding: 7px 10px;
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 600;
+            background: #2563eb;
+            margin-bottom: 6px;
+        }
+        .mini-footer {
+            font-size: 9px;
+            color: #94a3b8;
+        }
+
         .section-title {
             font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.08em;
             color: var(--muted);
-            margin: 18px 0 10px;
+            margin: 16px 0 9px;
             text-align: left;
         }
         .field-label {
@@ -559,6 +665,27 @@
             <button type="button" class="close-top-btn" onclick="tutupModalPengaturan()">✕</button>
             <h3 id="pengaturanJudul">Menu Pengaturan</h3>
 
+            <!-- MINI PREVIEW PALING ATAS (DRAFT SAJA, BELUM TERSIMPAN) -->
+            <div class="preview-banner">
+                <span>Preview Setting</span>
+                <span class="preview-badge">Draft (Belum Save)</span>
+            </div>
+            <div class="mini-preview-stage" id="miniStage">
+                <div class="mini-preview-card" id="miniCard">
+                    <div class="mini-preview-top" id="miniLangWrap">
+                        <span class="mini-lang-pill" id="miniLangPill">🌐 ID</span>
+                    </div>
+                    <div class="mini-logo">
+                        <span id="miniLogoEmoji">🚀</span>
+                        <img id="miniLogoImg" alt="Mini Preview">
+                    </div>
+                    <div class="mini-title" id="miniTitle">Lanjutkan</div>
+                    <div class="mini-sub" id="miniSub">Klik tombol di bawah untuk melanjutkan</div>
+                    <div class="mini-btn" id="miniBtn">Buka</div>
+                    <div class="mini-footer" id="miniFooter">© 2027 Semua Hak Dilindungi</div>
+                </div>
+            </div>
+
             <div class="section-title">Status & Mode</div>
             <div class="toggle-wrap">
                 <span class="toggle-label" id="labelMaintenance">Mode Pemeliharaan</span>
@@ -752,6 +879,7 @@
             }
         };
 
+        // === STATE TERSIMPAN (MENU LOGIN) ===
         let bahasaSaatIni = localStorage.getItem("bahasaDipilih") || "id";
         let nilaiSudutSaatIni = "20px";
         let keyLoginSaatIni = "@dmin102";
@@ -774,6 +902,20 @@
 
         let gambarDataUrl = localStorage.getItem("loginGambarDataUrl") || "";
         let namaFileGambarSaatIni = localStorage.getItem("loginGambarNama") || "";
+
+        // === DRAFT STATE (HANYA UNTUK MINI PREVIEW DI DALAM SETTING) ===
+        let draftSudut = nilaiSudutSaatIni;
+        let draftFontKey = fontKeySaatIni;
+        let draftTitleSize = titleSizeSaatIni;
+        let draftAccent = accentColorSaatIni;
+        let draftBgTop = bgTopSaatIni;
+        let draftBgMid = bgMidSaatIni;
+        let draftLogoEmoji = logoEmojiSaatIni;
+        let draftCustomJudul = customJudulSaatIni;
+        let draftCustomSubjudul = customSubjudulSaatIni;
+        let draftCustomBtn = customBtnSaatIni;
+        let draftCustomFooter = customFooterSaatIni;
+        let draftHideLang = hideLangSaatIni;
         let draftGambarDataUrl = gambarDataUrl;
         let draftNamaFileGambar = namaFileGambarSaatIni;
 
@@ -799,7 +941,7 @@
             return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
         }
 
-        function terapkanTampilan() {
+        function terapkanTampilanUtama() {
             const t = terjemahan[bahasaSaatIni];
             document.documentElement.style.setProperty("--font-app", FONT_MAP[fontKeySaatIni] || FONT_MAP.system);
             document.documentElement.style.setProperty("--accent", accentColorSaatIni);
@@ -829,9 +971,48 @@
             utamaContainer.style.borderRadius = nilaiSudutSaatIni;
             document.getElementById("langWrap").style.display = hideLangSaatIni ? "none" : "block";
             logoEmoji.innerText = logoEmojiSaatIni || "🚀";
-            thumbEmoji.innerText = logoEmojiSaatIni || "🚀";
+            renderLogoUtama(gambarDataUrl);
         }
-        terapkanTampilan();
+
+        function renderMiniPreview() {
+            const t = terjemahan[bahasaSaatIni];
+            const miniStage = document.getElementById("miniStage");
+            const miniCard = document.getElementById("miniCard");
+            const miniTitle = document.getElementById("miniTitle");
+            const miniSub = document.getElementById("miniSub");
+            const miniBtn = document.getElementById("miniBtn");
+            const miniFooter = document.getElementById("miniFooter");
+            const miniLogoImg = document.getElementById("miniLogoImg");
+            const miniLogoEmoji = document.getElementById("miniLogoEmoji");
+
+            miniStage.style.background = `linear-gradient(160deg, ${draftBgTop} 0%, ${draftBgMid} 65%, #070b14 100%)`;
+            miniCard.style.borderRadius = draftSudut;
+            miniCard.style.fontFamily = FONT_MAP[draftFontKey] || FONT_MAP.system;
+
+            const numericSize = parseInt(draftTitleSize, 10) || 24;
+            miniTitle.style.fontSize = Math.max(13, Math.round(numericSize * 0.65)) + "px";
+            miniTitle.innerText = draftCustomJudul.trim() || t.judul;
+            miniSub.innerText = draftCustomSubjudul.trim() || t.subjudul;
+            miniBtn.innerText = draftCustomBtn.trim() || t.btnBuka;
+            miniBtn.style.background = `linear-gradient(135deg, ${draftAccent} 0%, ${darkenHex(draftAccent, 24)} 100%)`;
+            miniFooter.innerText = draftCustomFooter.trim() || "© 2027 Semua Hak Dilindungi";
+
+            document.getElementById("miniLangWrap").style.display = draftHideLang ? "none" : "flex";
+            document.getElementById("miniLangPill").innerText = bahasaSaatIni === "id" ? "🌐 ID" : "🌐 EN";
+
+            if (draftGambarDataUrl) {
+                miniLogoImg.src = draftGambarDataUrl;
+                miniLogoImg.style.display = "block";
+                miniLogoEmoji.style.display = "none";
+            } else {
+                miniLogoImg.removeAttribute("src");
+                miniLogoImg.style.display = "none";
+                miniLogoEmoji.style.display = "block";
+                miniLogoEmoji.innerText = draftLogoEmoji || "🚀";
+            }
+        }
+
+        terapkanTampilanUtama();
 
         function terapkanPreset(nama) {
             const presets = {
@@ -843,13 +1024,13 @@
             };
             const p = presets[nama];
             if (!p) return;
-            accentColorSaatIni = p.accent;
-            bgTopSaatIni = p.top;
-            bgMidSaatIni = p.mid;
+            draftAccent = p.accent;
+            draftBgTop = p.top;
+            draftBgMid = p.mid;
             document.getElementById("accentColorInput").value = p.accent;
             document.getElementById("bgTopInput").value = p.top;
             document.getElementById("bgMidInput").value = p.mid;
-            terapkanTampilan();
+            renderMiniPreview();
         }
 
         function renderLogoUtama(src) {
@@ -874,9 +1055,9 @@
                 thumbImg.removeAttribute("src");
                 thumbImg.style.display = "none";
                 thumbEmoji.style.display = "block";
+                thumbEmoji.innerText = draftLogoEmoji || "🚀";
             }
         }
-        renderLogoUtama(gambarDataUrl);
 
         function kompresFileGambar(file, callback) {
             const reader = new FileReader();
@@ -913,6 +1094,7 @@
             kompresFileGambar(file, function(dataUrl) {
                 draftGambarDataUrl = dataUrl;
                 renderPreviewUpload(draftGambarDataUrl, draftNamaFileGambar);
+                renderMiniPreview();
             });
         });
 
@@ -921,7 +1103,30 @@
             draftNamaFileGambar = "";
             fileGambarInput.value = "";
             renderPreviewUpload("", "");
+            renderMiniPreview();
         }
+
+        // Listener live draft untuk kontrol di dalam modal Setting
+        ["fontSelect", "titleSizeSelect", "logoEmojiInput", "accentColorInput", "bgTopInput", "bgMidInput",
+         "customJudulInput", "customSubjudulInput", "customBtnInput", "customFooterInput", "hideLangToggle"].forEach(id => {
+            const el = document.getElementById(id);
+            const evt = el.type === "checkbox" || el.tagName === "SELECT" ? "change" : "input";
+            el.addEventListener(evt, () => {
+                draftFontKey = document.getElementById("fontSelect").value;
+                draftTitleSize = document.getElementById("titleSizeSelect").value;
+                draftLogoEmoji = document.getElementById("logoEmojiInput").value.trim() || "🚀";
+                draftAccent = document.getElementById("accentColorInput").value;
+                draftBgTop = document.getElementById("bgTopInput").value;
+                draftBgMid = document.getElementById("bgMidInput").value;
+                draftCustomJudul = document.getElementById("customJudulInput").value;
+                draftCustomSubjudul = document.getElementById("customSubjudulInput").value;
+                draftCustomBtn = document.getElementById("customBtnInput").value;
+                draftCustomFooter = document.getElementById("customFooterInput").value;
+                draftHideLang = document.getElementById("hideLangToggle").checked;
+                if (!draftGambarDataUrl) thumbEmoji.innerText = draftLogoEmoji;
+                renderMiniPreview();
+            });
+        });
 
         refMaintenance.on("value", function(snapshot) {
             const data = snapshot.val();
@@ -970,16 +1175,12 @@
                 if (typeof data.gambarLogin === "string") {
                     gambarDataUrl = data.gambarLogin;
                     namaFileGambarSaatIni = data.gambarNama || namaFileGambarSaatIni;
-                    renderLogoUtama(gambarDataUrl);
                 }
 
-                const tombolSudut = document.getElementById("sudutBtn");
-                document.querySelectorAll(".custom-select-option").forEach(el => {
-                    if (el.getAttribute("data-value") === nilaiSudutSaatIni) {
-                        tombolSudut.innerText = el.innerText;
-                    }
-                });
-                terapkanTampilan();
+                terapkanTampilanUtama();
+                if (document.getElementById("modalPengaturan").style.display !== "flex") {
+                    sinkronkanDraftDariTersimpan();
+                }
             }
         });
 
@@ -992,7 +1193,8 @@
             el.addEventListener("click", function() {
                 bahasaSaatIni = this.getAttribute("data-lang");
                 localStorage.setItem("bahasaDipilih", bahasaSaatIni);
-                terapkanTampilan();
+                terapkanTampilanUtama();
+                renderMiniPreview();
                 langMenu.style.display = "none";
             });
         });
@@ -1007,26 +1209,52 @@
 
         function tutupModalLogin() { document.getElementById("modalLogin").style.display = "none"; }
         function tutupModalMaintSetting() { document.getElementById("modalMaintSetting").style.display = "none"; }
-        function tutupModalPengaturan() { document.getElementById("modalPengaturan").style.display = "none"; }
+        function tutupModalPengaturan() {
+            // Buang draft yang belum di-Save agar saat login ulang kembali ke state tersimpan
+            sinkronkanDraftDariTersimpan();
+            document.getElementById("modalPengaturan").style.display = "none";
+        }
 
-        function sinkronkanFormPengaturan() {
+        function sinkronkanDraftDariTersimpan() {
+            draftSudut = nilaiSudutSaatIni;
+            draftFontKey = fontKeySaatIni;
+            draftTitleSize = titleSizeSaatIni;
+            draftAccent = accentColorSaatIni;
+            draftBgTop = bgTopSaatIni;
+            draftBgMid = bgMidSaatIni;
+            draftLogoEmoji = logoEmojiSaatIni;
+            draftCustomJudul = customJudulSaatIni;
+            draftCustomSubjudul = customSubjudulSaatIni;
+            draftCustomBtn = customBtnSaatIni;
+            draftCustomFooter = customFooterSaatIni;
+            draftHideLang = hideLangSaatIni;
             draftGambarDataUrl = gambarDataUrl;
             draftNamaFileGambar = namaFileGambarSaatIni;
+
             fileGambarInput.value = "";
             renderPreviewUpload(draftGambarDataUrl, draftNamaFileGambar);
 
-            document.getElementById("fontSelect").value = fontKeySaatIni;
-            document.getElementById("titleSizeSelect").value = titleSizeSaatIni;
-            document.getElementById("logoEmojiInput").value = logoEmojiSaatIni;
-            document.getElementById("accentColorInput").value = accentColorSaatIni;
-            document.getElementById("bgTopInput").value = bgTopSaatIni;
-            document.getElementById("bgMidInput").value = bgMidSaatIni;
-            document.getElementById("customJudulInput").value = customJudulSaatIni;
-            document.getElementById("customSubjudulInput").value = customSubjudulSaatIni;
-            document.getElementById("customBtnInput").value = customBtnSaatIni;
-            document.getElementById("customFooterInput").value = customFooterSaatIni;
-            document.getElementById("hideLangToggle").checked = hideLangSaatIni;
+            document.getElementById("fontSelect").value = draftFontKey;
+            document.getElementById("titleSizeSelect").value = draftTitleSize;
+            document.getElementById("logoEmojiInput").value = draftLogoEmoji;
+            document.getElementById("accentColorInput").value = draftAccent;
+            document.getElementById("bgTopInput").value = draftBgTop;
+            document.getElementById("bgMidInput").value = draftBgMid;
+            document.getElementById("customJudulInput").value = draftCustomJudul;
+            document.getElementById("customSubjudulInput").value = draftCustomSubjudul;
+            document.getElementById("customBtnInput").value = draftCustomBtn;
+            document.getElementById("customFooterInput").value = draftCustomFooter;
+            document.getElementById("hideLangToggle").checked = draftHideLang;
             document.getElementById("blockInspectToggle").checked = blockInspectSaatIni;
+
+            const tombolSudut = document.getElementById("sudutBtn");
+            document.querySelectorAll(".custom-select-option").forEach(el => {
+                if (el.getAttribute("data-value") === draftSudut) {
+                    tombolSudut.innerText = el.innerText;
+                }
+            });
+
+            renderMiniPreview();
         }
 
         function cekKey() {
@@ -1037,7 +1265,7 @@
                     maintStatusText.innerText = `enabled: ${maintenanceEnabled}`;
                     document.getElementById("modalMaintSetting").style.display = "flex";
                 } else {
-                    sinkronkanFormPengaturan();
+                    sinkronkanDraftDariTersimpan();
                     document.getElementById("modalPengaturan").style.display = "flex";
                     maintToggle.disabled = false;
                 }
@@ -1062,9 +1290,10 @@
         });
         document.querySelectorAll(".custom-select-option").forEach(el => {
             el.addEventListener("click", function() {
-                nilaiSudutSaatIni = this.getAttribute("data-value");
+                draftSudut = this.getAttribute("data-value");
                 sudutBtn.innerText = this.innerText;
                 sudutDropdown.style.display = "none";
+                renderMiniPreview();
             });
         });
 
@@ -1073,23 +1302,24 @@
             const inputLinkUtama = document.getElementById("linkUtama").value.trim();
             const inputLinkKey = document.getElementById("linkDapatkanKey").value.trim();
 
-            fontKeySaatIni = document.getElementById("fontSelect").value;
-            titleSizeSaatIni = document.getElementById("titleSizeSelect").value;
-            logoEmojiSaatIni = document.getElementById("logoEmojiInput").value.trim() || "🚀";
-            accentColorSaatIni = document.getElementById("accentColorInput").value;
-            bgTopSaatIni = document.getElementById("bgTopInput").value;
-            bgMidSaatIni = document.getElementById("bgMidInput").value;
-            customJudulSaatIni = document.getElementById("customJudulInput").value;
-            customSubjudulSaatIni = document.getElementById("customSubjudulInput").value;
-            customBtnSaatIni = document.getElementById("customBtnInput").value;
-            customFooterSaatIni = document.getElementById("customFooterInput").value;
-            hideLangSaatIni = document.getElementById("hideLangToggle").checked;
+            nilaiSudutSaatIni = draftSudut;
+            fontKeySaatIni = draftFontKey;
+            titleSizeSaatIni = draftTitleSize;
+            logoEmojiSaatIni = draftLogoEmoji;
+            accentColorSaatIni = draftAccent;
+            bgTopSaatIni = draftBgTop;
+            bgMidSaatIni = draftBgMid;
+            customJudulSaatIni = draftCustomJudul;
+            customSubjudulSaatIni = draftCustomSubjudul;
+            customBtnSaatIni = draftCustomBtn;
+            customFooterSaatIni = draftCustomFooter;
+            hideLangSaatIni = draftHideLang;
             blockInspectSaatIni = document.getElementById("blockInspectToggle").checked;
 
             gambarDataUrl = draftGambarDataUrl;
             namaFileGambarSaatIni = draftNamaFileGambar;
-            renderLogoUtama(gambarDataUrl);
-            terapkanTampilan();
+            terapkanTampilanUtama();
+            renderMiniPreview();
 
             try {
                 if (gambarDataUrl) {
@@ -1122,7 +1352,7 @@
                 gambarNama: namaFileGambarSaatIni
             });
             document.getElementById("keyAdminBaru").value = "";
-            tutupModalPengaturan();
+            document.getElementById("modalPengaturan").style.display = "none";
         }
 
         function resetPengaturan() {
@@ -1142,9 +1372,10 @@
             blockInspectSaatIni = true;
             gambarDataUrl = "";
             namaFileGambarSaatIni = "";
-            renderLogoUtama("");
-            sinkronkanFormPengaturan();
-            terapkanTampilan();
+
+            sinkronkanDraftDariTersimpan();
+            terapkanTampilanUtama();
+
             refPengaturan.update({
                 bentukSudut: nilaiSudutSaatIni,
                 fontFamily: fontKeySaatIni,
