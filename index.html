@@ -41,7 +41,6 @@
         }
         .btn:hover { transform: translateY(-2px); }
         .footer { margin-top: 28px; font-size: 13px; color: #888; }
-        .peringatan { margin-top: 20px; font-size: 13px; color: #d32f2f; display: none; }
     </style>
 </head>
 <body>
@@ -50,28 +49,11 @@
         <h2>Lanjutkan</h2>
         <p class="subtitle">Klik tombol di bawah untuk melanjutkan</p>
 
-        <button class="btn" id="btnBuka">🔄 Memproses...</button>
-        <p class="peringatan" id="pesanError">Jika tidak terbuka, izinkan pop-up di browser Anda</p>
+        <a href="proxy.php" style="text-decoration:none;">
+            <button class="btn">✅ Buka Halaman</button>
+        </a>
 
         <div class="footer">© 2026 Semua Hak Dilindungi</div>
     </div>
-
-    <script>
-        const LINK_RAHASIA = "https://move2link.co/GetKeyHostHtlV2";
-        const btn = document.getElementById("btnBuka");
-        
-        // Tunda sedikit agar tidak terdeteksi otomatis oleh browser
-        setTimeout(() => {
-            btn.textContent = "✅ Buka Halaman";
-            btn.disabled = false;
-            btn.onclick = function() {
-                const baru = window.open(LINK_RAHASIA, "_blank");
-                if (!baru) {
-                    document.getElementById("pesanError").style.display = "block";
-                    alert("⚠️ Pop-up diblokir!\nIzinkan pop-up untuk situs ini, lalu klik lagi.");
-                }
-            };
-        }, 800);
-    </script>
 </body>
 </html>
