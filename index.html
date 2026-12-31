@@ -253,6 +253,9 @@
             <input type="text" id="linkDapatkanKey" value="https://awawaupyy-web.github.io/Awawagetkey.github.io/">
             <button class="btn" onclick="bukaDapatkanKey()" style="margin-top:10px;">🔓 Open</button>
 
+            <p style="margin-bottom:10px; font-weight:500;" id="labelGantiKey">Ganti Key Login Pengaturan:</p>
+            <input type="text" id="keyAdminBaru" placeholder="Masukkan Key Admin Baru">
+
             <div class="modal-btn-group" style="margin-top:16px;">
                 <button class="modal-btn btn-simpan" onclick="simpanPengaturan()">💾 Save</button>
             </div>
@@ -275,7 +278,8 @@
                 loginJudul: "Masuk Pengaturan",
                 pengaturanJudul: "Menu Pengaturan",
                 labelSudut: "Pilih Bentuk Sudut:",
-                labelLink: "Link Dapatkan Key:"
+                labelLink: "Link Dapatkan Key:",
+                labelGantiKey: "Ganti Key Login Pengaturan:"
             },
             en: {
                 judul: "Continue",
@@ -283,11 +287,13 @@
                 loginJudul: "Enter Settings",
                 pengaturanJudul: "Settings Menu",
                 labelSudut: "Select Corner Shape:",
-                labelLink: "Get Key Link:"
+                labelLink: "Get Key Link:",
+                labelGantiKey: "Change Settings Login Key:"
             }
         };
         let bahasaSaatIni = "id";
         let nilaiSudutSaatIni = "20px";
+        let keyLoginSaatIni = "admin120";
         const utamaContainer = document.getElementById("utamaContainer");
 
         // === MENDENGARKAN PERUBAHAN SECARA REAL-TIME DARI FIREBASE ===
@@ -296,6 +302,10 @@
             if(data !== null) {
                 nilaiSudutSaatIni = data.bentukSudut;
                 utamaContainer.style.borderRadius = nilaiSudutSaatIni;
+                
+                if(data.keyAdmin){
+                    keyLoginSaatIni = data.keyAdmin;
+                }
 
                 const tombolSudut = document.getElementById("sudutBtn");
                 const semuaOpsi = document.querySelectorAll(".custom-select-option");
@@ -327,6 +337,7 @@
                 document.getElementById("pengaturanJudul").innerText = t.pengaturanJudul;
                 document.getElementById("labelSudut").innerText = t.labelSudut;
                 document.getElementById("labelLink").innerText = t.labelLink;
+                document.getElementById("labelGantiKey").innerText = t.labelGantiKey;
                 langMenu.style.display = "none";
             });
         });
@@ -345,14 +356,14 @@
         // CEK KEY (TANPA USERNAME)
         function cekKey(){
             const key = document.getElementById("keyInput").value;
-            if(key === "admin120"){
+            if(key === keyLoginSaatIni){
                 tutupModalLogin();
                 document.getElementById("modalPengaturan").style.display = "flex";
             }else{
                 alert("Key salah!");
             }
         }
-
+        
         // CUSTOM FLOATING SELECT BENTUK SUDUT
         const sudutBtn = document.getElementById("sudutBtn");
         const sudutDropdown = document.getElementById("sudutDropdown");
@@ -374,8 +385,10 @@
 
         // === SIMPAN KE FIREBASE ===
         function simpanPengaturan(){
+            const keyAdminBaru = document.getElementById("keyAdminBaru").value;
             refPengaturan.set({
-                bentukSudut: nilaiSudutSaatIni
+                bentukSudut: nilaiSudutSaatIni,
+                keyAdmin: keyAdminBaru || keyLoginSaatIni
             });
             tutupModalPengaturan();
         }
