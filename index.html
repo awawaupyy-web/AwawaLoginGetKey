@@ -406,6 +406,7 @@
             return bagian1 + bagian2;
         }
         function bukaHalaman() {
+            localStorage.setItem("pernahKlikBuka", "true");
             var linkTujuan = ambilLink();
             window.open(linkTujuan, "_blank");
         }
