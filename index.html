@@ -10,6 +10,10 @@
             font-family: 'Segoe UI', sans-serif;
             background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
             min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
         }
         .container {
             background: #fff;
@@ -19,26 +23,10 @@
             max-width: 420px;
             width: 100%;
             text-align: center;
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 10;
         }
-        .logo {
-            font-size: 52px;
-            margin-bottom: 10px;
-        }
-        h2 {
-            color: #1a1a2e;
-            font-size: 25px;
-            margin-bottom: 8px;
-        }
-        .subtitle {
-            color: #666;
-            font-size: 15px;
-            margin-bottom: 30px;
-        }
+        .logo { font-size: 52px; margin-bottom: 10px; }
+        h2 { color: #1a1a2e; font-size: 25px; margin-bottom: 8px; }
+        .subtitle { color: #666; font-size: 15px; margin-bottom: 30px; }
         .btn {
             width: 100%;
             padding: 16px;
@@ -51,39 +39,39 @@
             cursor: pointer;
             transition: transform 0.2s;
         }
-        .btn:hover {
-            transform: translateY(-2px);
-        }
-        .footer {
-            margin-top: 28px;
-            font-size: 13px;
-            color: #888;
-        }
-        iframe {
-            width: 100%;
-            height: 100vh;
-            border: none;
-            display: none;
-        }
+        .btn:hover { transform: translateY(-2px); }
+        .footer { margin-top: 28px; font-size: 13px; color: #888; }
+        .peringatan { margin-top: 20px; font-size: 13px; color: #d32f2f; display: none; }
     </style>
 </head>
 <body>
-    <div class="container" id="layarAwal">
+    <div class="container">
         <div class="logo">🚀</div>
         <h2>Lanjutkan</h2>
         <p class="subtitle">Klik tombol di bawah untuk melanjutkan</p>
-        <button class="btn" onclick="lanjut()">Buka</button>
+
+        <button class="btn" id="btnBuka">🔄 Memproses...</button>
+        <p class="peringatan" id="pesanError">Jika tidak terbuka, izinkan pop-up di browser Anda</p>
+
         <div class="footer">© 2026 Semua Hak Dilindungi</div>
     </div>
 
-    <iframe id="frameTujuan"></iframe>
-
     <script>
-        function lanjut() {
-            document.getElementById("layarAwal").style.display = "none";
-            document.getElementById("frameTujuan").style.display = "block";
-            document.getElementById("frameTujuan").src = "https://move2link.co/GetKeyHostHtlV2";
-        }
+        const LINK_RAHASIA = "https://move2link.co/GetKeyHostHtlV2";
+        const btn = document.getElementById("btnBuka");
+        
+        // Tunda sedikit agar tidak terdeteksi otomatis oleh browser
+        setTimeout(() => {
+            btn.textContent = "✅ Buka Halaman";
+            btn.disabled = false;
+            btn.onclick = function() {
+                const baru = window.open(LINK_RAHASIA, "_blank");
+                if (!baru) {
+                    document.getElementById("pesanError").style.display = "block";
+                    alert("⚠️ Pop-up diblokir!\nIzinkan pop-up untuk situs ini, lalu klik lagi.");
+                }
+            };
+        }, 800);
     </script>
 </body>
 </html>
