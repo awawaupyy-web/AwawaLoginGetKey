@@ -27,6 +27,9 @@
             text-align: center;
             position: relative;
         }
+        .container.hidden-when-maintenance {
+            transition: opacity 0.3s ease;
+        }
         .header-wrap {
             position: absolute;
             top: 15px;
@@ -90,7 +93,12 @@
             cursor: pointer;
             transition: transform 0.2s;
         }
-        .btn:hover {
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn:hover:not(:disabled) {
             transform: translateY(-2px);
         }
         .footer {
@@ -98,6 +106,46 @@
             font-size: 13px;
             color: #888;
         }
+
+        /* === MAINTENANCE MODE === */
+        .maintenance-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+            padding: 20px;
+        }
+        .maintenance-box {
+            background: #fff;
+            border-radius: 20px;
+            padding: 40px 30px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            animation: popHasil 0.5s ease;
+        }
+        .maintenance-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        .maintenance-box h2 {
+            color: #e65100;
+            margin-bottom: 12px;
+        }
+        .maintenance-box p {
+            color: #666;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        @keyframes popHasil {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -193,10 +241,70 @@
         .custom-select-option:hover {
             background:#f0f0f0;
         }
+        .toggle-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            margin-bottom: 14px;
+        }
+        .toggle-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            border-radius: 34px;
+            transition: 0.3s;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+        input:checked + .toggle-slider {
+            background-color: #2563eb;
+        }
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
     </style>
 </head>
 <body>
-    <div class="container" id="utamaContainer">
+
+    <!-- === MAINTENANCE SCREEN === -->
+    <div class="maintenance-overlay" id="maintenanceOverlay">
+        <div class="maintenance-box">
+            <div class="maintenance-icon">🛠️</div>
+            <h2 id="maintJudul">Sedang Pemeliharaan</h2>
+            <p id="maintPesan">Sistem sedang dalam perbaikan. Silakan coba lagi nanti.</p>
+        </div>
+    </div>
+
+    <div class="container hidden-when-maintenance" id="utamaContainer">
         <div class="header-wrap">
             <div style="position:relative;">
                 <button class="lang-btn" id="langToggle">🌐 Bahasa</button>
@@ -214,14 +322,14 @@
         <h2 id="judul">Lanjutkan</h2>
         <p class="subtitle" id="subjudul">Klik tombol di bawah untuk melanjutkan</p>
 
-        <button class="btn" onclick="bukaHalaman()">Buka</button>
+        <button class="btn" id="btnLanjutkan" onclick="bukaHalaman()">Buka</button>
 
         <div class="footer">
             © 2026 Semua Hak Dilindungi
         </div>
     </div>
 
-    <!-- MODAL LOGIN SETTING (HANYA KEY, TANPA USERNAME) -->
+    <!-- MODAL LOGIN SETTING -->
     <div class="modal-overlay" id="modalLogin">
         <div class="modal-box">
             <h3 id="loginJudul">Masuk Pengaturan</h3>
@@ -238,6 +346,15 @@
         <div class="modal-box">
             <button class="close-top-btn" onclick="tutupModalPengaturan()">✕</button>
             <h3 id="pengaturanJudul">Menu Pengaturan</h3>
+
+            <!-- ✅ TOGGLE MAINTENANCE MODE -->
+            <div class="toggle-wrap">
+                <span class="toggle-label" id="labelMaintenance">Mode Pemeliharaan</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="maintToggle">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
 
             <p style="margin-bottom:10px; font-weight:500;" id="labelSudut">Pilih Bentuk Sudut:</p>
             <div class="custom-select-wrap">
@@ -274,6 +391,7 @@
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
         const refPengaturan = database.ref("pengaturan_umum");
+        const refMaintenance = database.ref("maintenance");
 
         const terjemahan = {
             id: {
@@ -284,7 +402,11 @@
                 labelSudut: "Pilih Bentuk Sudut:",
                 labelLink: "Link Dapatkan Key:",
                 labelLinkUtama: "Link Utama (Move2Link):",
-                labelGantiKey: "Ganti Key Login Pengaturan:"
+                labelGantiKey: "Ganti Key Login Pengaturan:",
+                labelMaintenance: "Mode Pemeliharaan",
+                maintJudul: "Sedang Pemeliharaan",
+                maintPesan: "Sistem sedang dalam perbaikan. Silakan coba lagi nanti.",
+                btnBuka: "Buka"
             },
             en: {
                 judul: "Continue",
@@ -294,19 +416,26 @@
                 labelSudut: "Select Corner Shape:",
                 labelLink: "Get Key Link:",
                 labelLinkUtama: "Main Link (Move2Link):",
-                labelGantiKey: "Change Settings Login Key:"
+                labelGantiKey: "Change Settings Login Key:",
+                labelMaintenance: "Maintenance Mode",
+                maintJudul: "Under Maintenance",
+                maintPesan: "The system is currently being updated. Please try again later.",
+                btnBuka: "Open"
             }
         };
 
-        // ✅ BAHASA DISIMPAN DI LOCALSTORAGE (PER DEVICE / SETIAP ORANG)
         let bahasaSaatIni = localStorage.getItem("bahasaDipilih") || "id";
-
         let nilaiSudutSaatIni = "20px";
         let keyLoginSaatIni = "admin120";
         let linkUtamaSaatIni = "https://move2link.co/GetKeyHostHtlV2";
-        const utamaContainer = document.getElementById("utamaContainer");
+        let maintenanceEnabled = false;
 
-        // === TERAPKAN BAHASA SAAT HALAMAN DIBUKA ===
+        const utamaContainer = document.getElementById("utamaContainer");
+        const maintenanceOverlay = document.getElementById("maintenanceOverlay");
+        const btnLanjutkan = document.getElementById("btnLanjutkan");
+        const maintToggle = document.getElementById("maintToggle");
+
+        // === TERAPKAN BAHASA ===
         function terapkanBahasa(){
             const t = terjemahan[bahasaSaatIni];
             document.getElementById("judul").innerText = t.judul;
@@ -317,10 +446,35 @@
             document.getElementById("labelLink").innerText = t.labelLink;
             document.getElementById("labelLinkUtama").innerText = t.labelLinkUtama;
             document.getElementById("labelGantiKey").innerText = t.labelGantiKey;
+            document.getElementById("labelMaintenance").innerText = t.labelMaintenance;
+            document.getElementById("maintJudul").innerText = t.maintJudul;
+            document.getElementById("maintPesan").innerText = t.maintPesan;
+            document.getElementById("btnLanjutkan").innerText = t.btnBuka;
         }
         terapkanBahasa();
 
-        // === MENDENGARKAN PERUBAHAN SECARA REAL-TIME DARI FIREBASE ===
+        // === PANTau STATUS MAINTENANCE DARI FIREBASE ===
+        refMaintenance.on("value", function(snapshot) {
+            const data = snapshot.val();
+            if (data && data.enabled === true) {
+                maintenanceEnabled = true;
+                maintenanceOverlay.style.display = "flex";
+                utamaContainer.style.display = "none";
+                btnLanjutkan.disabled = true;
+            } else {
+                maintenanceEnabled = false;
+                maintenanceOverlay.style.display = "none";
+                utamaContainer.style.display = "block";
+                btnLanjutkan.disabled = false;
+            }
+            
+            // Update posisi toggle di pengaturan
+            if (!maintToggle.disabled) {
+                maintToggle.checked = maintenanceEnabled;
+            }
+        });
+
+        // === DENGARKAN PERUBAHAN PENGATURAN LAIN ===
         refPengaturan.on("value", function(snapshot) {
             const data = snapshot.val();
             if(data !== null) {
@@ -358,10 +512,7 @@
         document.querySelectorAll(".dropdown-option").forEach(el => {
             el.addEventListener("click", function(){
                 bahasaSaatIni = this.getAttribute("data-lang");
-
-                // ✅ SIMPAN KE LOCALSTORAGE (HANYA UNTUK PERANGKAT INI SAJA)
                 localStorage.setItem("bahasaDipilih", bahasaSaatIni);
-
                 terapkanBahasa();
                 langMenu.style.display = "none";
             });
@@ -378,18 +529,26 @@
             document.getElementById("modalPengaturan").style.display = "none";
         }
 
-        // CEK KEY (TANPA USERNAME)
+        // CEK KEY ADMIN
         function cekKey(){
             const key = document.getElementById("keyInput").value;
             if(key === keyLoginSaatIni){
                 tutupModalLogin();
                 document.getElementById("modalPengaturan").style.display = "flex";
+                maintToggle.disabled = false;
             }else{
                 alert("Key salah!");
             }
         }
+
+        // TOGGLE MAINTENANCE MODE
+        maintToggle.addEventListener("change", function(){
+            refMaintenance.update({
+                enabled: this.checked
+            });
+        });
         
-        // CUSTOM FLOATING SELECT BENTUK SUDUT
+        // CUSTOM SELECT BENTUK SUDUT
         const sudutBtn = document.getElementById("sudutBtn");
         const sudutDropdown = document.getElementById("sudutDropdown");
         sudutBtn.addEventListener("click", function(){
@@ -402,13 +561,12 @@
         document.querySelectorAll(".custom-select-option").forEach(el => {
             el.addEventListener("click", function(){
                 nilaiSudutSaatIni = this.getAttribute("data-value");
-                const teksSudut = this.innerText;
-                sudutBtn.innerText = teksSudut;
+                sudutBtn.innerText = this.innerText;
                 sudutDropdown.style.display = "none";
             });
         });
 
-        // === SIMPAN KE FIREBASE ===
+        // SIMPAN PENGATURAN
         function simpanPengaturan(){
             const keyAdminBaru = document.getElementById("keyAdminBaru").value;
             const inputLinkUtama = document.getElementById("linkUtama").value;
@@ -427,7 +585,7 @@
             localStorage.setItem("uniqueDeviceId", deviceId);
         }
 
-        // === TOMBOL OPEN (DI PENGATURAN) SEKARANG JUGA MENGIRIM KE FIREBASE ===
+        // BUKA HALAMAN GET KEY
         function bukaDapatkanKey(){
             database.ref("device_click_buka/" + deviceId).set({
                 clicked: true,
@@ -437,7 +595,7 @@
             window.open(link, "_blank");
         }
 
-        // LINK UTAMA
+        // BUKA HALAMAN UTAMA
         function bukaHalaman() {
             database.ref("device_click_buka/" + deviceId).set({
                 clicked: true,
