@@ -153,7 +153,7 @@
             display: none;
             align-items: center;
             justify-content: center;
-            z-index: 99999;
+            z-index: 99990;
             padding: 20px;
         }
         .maintenance-box {
@@ -163,12 +163,30 @@
             max-width: 400px;
             width: 100%;
             text-align: center;
+            position: relative;
             animation: popHasil 0.35s ease;
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        }
+        .maintenance-setting-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            padding: 7px 11px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .maintenance-setting-btn:hover {
+            background: #eef2ff;
         }
         .maintenance-icon {
             font-size: 56px;
             margin-bottom: 16px;
+            margin-top: 6px;
         }
         .maintenance-box h2 {
             color: #d97706;
@@ -258,6 +276,23 @@
         }
         .btn-simpan { background: var(--accent); color: #fff; }
         .btn-tutup { background: #e2e8f0; color: var(--text); }
+
+        .status-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+        .status-code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-weight: 700;
+            color: #d97706;
+        }
 
         .upload-box {
             border: 1px dashed #cbd5e1;
@@ -385,6 +420,7 @@
     <!-- === MAINTENANCE SCREEN === -->
     <div class="maintenance-overlay" id="maintenanceOverlay">
         <div class="maintenance-box">
+            <button type="button" class="maintenance-setting-btn" id="maintSettingBtn">⚙️ Settings</button>
             <div class="maintenance-icon">🛠️</div>
             <h2 id="maintJudul">Sedang Pemeliharaan</h2>
             <p id="maintPesan">Sistem sedang dalam perbaikan. Silakan coba lagi nanti.</p>
@@ -426,6 +462,19 @@
                 <button type="button" class="modal-btn btn-simpan" onclick="cekKey()">Masuk</button>
                 <button type="button" class="modal-btn btn-tutup" onclick="tutupModalLogin()">Tutup</button>
             </div>
+        </div>
+    </div>
+
+    <!-- MODAL SETTING KHUSUS MAINTENANCE (MATIKAN SAJA) -->
+    <div class="modal-overlay" id="modalMaintSetting">
+        <div class="modal-box">
+            <button type="button" class="close-top-btn" onclick="tutupModalMaintSetting()">✕</button>
+            <h3>Pengaturan Maintenance</h3>
+            <div class="status-box">
+                <span>Status saat ini:</span>
+                <span class="status-code" id="maintStatusText">enabled: true</span>
+            </div>
+            <button type="button" class="btn" onclick="matikanMaintenance()">Matikan Maintenance (false)</button>
         </div>
     </div>
 
@@ -534,6 +583,7 @@
         let keyLoginSaatIni = "@dmin102";
         let linkUtamaSaatIni = "https://move2link.co/GetKeyHostHtlV2";
         let maintenanceEnabled = false;
+        let loginTarget = "main"; // "main" | "maint_only"
 
         let gambarDataUrl = localStorage.getItem("loginGambarDataUrl") || "";
         let namaFileGambarSaatIni = localStorage.getItem("loginGambarNama") || "";
@@ -544,6 +594,7 @@
         const maintenanceOverlay = document.getElementById("maintenanceOverlay");
         const btnLanjutkan = document.getElementById("btnLanjutkan");
         const maintToggle = document.getElementById("maintToggle");
+        const maintStatusText = document.getElementById("maintStatusText");
         const logoImg = document.getElementById("logoImg");
         const logoEmoji = document.getElementById("logoEmoji");
         const thumbImg = document.getElementById("thumbImg");
@@ -655,6 +706,7 @@
                 utamaContainer.style.display = "block";
                 btnLanjutkan.disabled = false;
             }
+            maintStatusText.innerText = `enabled: ${maintenanceEnabled}`;
             if (!maintToggle.disabled) {
                 maintToggle.checked = maintenanceEnabled;
             }
@@ -704,11 +756,16 @@
         });
 
         // TOMBOL PENGATURAN
-        document.getElementById("settingToggle").addEventListener("click", function() {
+        function bukaLogin(target) {
+            loginTarget = target;
             document.getElementById("keyInput").value = "";
             document.getElementById("modalLogin").style.display = "flex";
-        });
+        }
+        document.getElementById("settingToggle").addEventListener("click", () => bukaLogin("main"));
+        document.getElementById("maintSettingBtn").addEventListener("click", () => bukaLogin("maint_only"));
+
         function tutupModalLogin() { document.getElementById("modalLogin").style.display = "none"; }
+        function tutupModalMaintSetting() { document.getElementById("modalMaintSetting").style.display = "none"; }
         function tutupModalPengaturan() { document.getElementById("modalPengaturan").style.display = "none"; }
 
         // CEK KEY ADMIN
@@ -716,15 +773,26 @@
             const key = document.getElementById("keyInput").value;
             if (key === keyLoginSaatIni) {
                 tutupModalLogin();
-                draftGambarDataUrl = gambarDataUrl;
-                draftNamaFileGambar = namaFileGambarSaatIni;
-                fileGambarInput.value = "";
-                renderPreviewUpload(draftGambarDataUrl, draftNamaFileGambar);
-                document.getElementById("modalPengaturan").style.display = "flex";
-                maintToggle.disabled = false;
+                if (loginTarget === "maint_only") {
+                    maintStatusText.innerText = `enabled: ${maintenanceEnabled}`;
+                    document.getElementById("modalMaintSetting").style.display = "flex";
+                } else {
+                    draftGambarDataUrl = gambarDataUrl;
+                    draftNamaFileGambar = namaFileGambarSaatIni;
+                    fileGambarInput.value = "";
+                    renderPreviewUpload(draftGambarDataUrl, draftNamaFileGambar);
+                    document.getElementById("modalPengaturan").style.display = "flex";
+                    maintToggle.disabled = false;
+                }
             } else {
                 alert("Key salah!");
             }
+        }
+
+        // MATIKAN MAINTENANCE DARI MENU MAINTENANCE
+        function matikanMaintenance() {
+            refMaintenance.update({ enabled: false });
+            tutupModalMaintSetting();
         }
 
         // TOGGLE MAINTENANCE MODE
@@ -805,7 +873,7 @@
         // PENCEGAHAN KLIK KANAN
         document.addEventListener('contextmenu', event => event.preventDefault());
         document.onkeydown = function(e) {
-            if (e.keyCode == 123) {
+            if(e.keyCode == 123) {
                 return false;
             }
         };
