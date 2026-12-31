@@ -23,6 +23,52 @@
             max-width: 420px;
             width: 100%;
             text-align: center;
+            position: relative;
+        }
+        .header-wrap {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            display: flex;
+            gap: 12px;
+        }
+        .lang-btn {
+            padding: 6px 10px;
+            border-radius: 7px;
+            border: 1px solid #bbb;
+            font-size: 13px;
+            background: #fff;
+            cursor: pointer;
+        }
+        .setting-btn {
+            padding: 6px 10px;
+            border-radius: 7px;
+            border: 1px solid #bbb;
+            font-size: 13px;
+            background: #fff;
+            cursor: pointer;
+        }
+        .dropdown {
+            position: absolute;
+            right: 0;
+            top: 110%;
+            background: #fff;
+            border: 1px solid #bbb;
+            border-radius: 8px;
+            margin-top: 5px;
+            display: none;
+            z-index: 9999;
+            min-width: 130px;
+            overflow: hidden;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+        }
+        .dropdown-option {
+            padding: 7px 11px;
+            cursor: pointer;
+            text-align: left;
+        }
+        .dropdown-option:hover {
+            background: #f0f0f0;
         }
         .logo {
             font-size: 52px;
@@ -58,13 +104,80 @@
             font-size: 13px;
             color: #888;
         }
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+            padding: 20px;
+        }
+        .modal-box {
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px 24px;
+            max-width: 380px;
+            width: 100%;
+        }
+        .modal-box h3 {
+            margin-bottom: 18px;
+            color: #1a1a2e;
+        }
+        .modal-box input, .modal-box textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 14px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        .modal-box textarea {
+            min-height: 160px;
+            resize: vertical;
+        }
+        .modal-btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-simpan {
+            background: #2563eb;
+            color: white;
+        }
+        .btn-tutup {
+            background: #ddd;
+            color: #222;
+        }
     </style>
 </head>
 <body>
     <div class="container">
+        <div class="header-wrap">
+            <div style="position:relative;">
+                <button class="lang-btn" id="langToggle">🌐 Bahasa</button>
+                <div class="dropdown" id="langMenu">
+                    <div class="dropdown-option" data-lang="id">🇮🇩 Indonesia</div>
+                    <div class="dropdown-option" data-lang="en">🇬🇧 English</div>
+                </div>
+            </div>
+            <div style="position:relative;">
+                <button class="setting-btn" id="settingToggle">⚙️</button>
+            </div>
+        </div>
+
         <div class="logo">🚀</div>
-        <h2>Lanjutkan</h2>
-        <p class="subtitle">Klik tombol di bawah untuk melanjutkan</p>
+        <h2 id="judul">Lanjutkan</h2>
+        <p class="subtitle" id="subjudul">Klik tombol di bawah untuk melanjutkan</p>
 
         <button class="btn" onclick="bukaHalaman()">Buka</button>
 
@@ -73,8 +186,113 @@
         </div>
     </div>
 
+    <!-- Modal Login Pengaturan -->
+    <div class="modal-overlay" id="modalLogin">
+        <div class="modal-box">
+            <h3 id="loginJudul">Masuk Pengaturan</h3>
+            <input type="text" id="userInput" placeholder="Username">
+            <input type="password" id="passInput" placeholder="Password">
+            <div class="modal-btn-group">
+                <button class="modal-btn btn-simpan" onclick="cekLogin()">Masuk</button>
+                <button class="modal-btn btn-tutup" onclick="tutupModalLogin()">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pengaturan Utama -->
+    <div class="modal-overlay" id="modalPengaturan">
+        <div class="modal-box">
+            <h3 id="pengaturanJudul">Menu Pengaturan</h3>
+            <p style="margin-bottom:10px; font-weight:500;" id="labelSkip">URL Skip Login:</p>
+            <input type="text" id="urlSkip" value="https://github.com/awawaupyy-web/Awawagetkey.github.io">
+            <p style="margin-bottom:10px; font-weight:500;" id="labelKode">Ubah Kode Tampilan:</p>
+            <textarea id="kodeTampilan"></textarea>
+            <div class="modal-btn-group">
+                <button class="modal-btn btn-simpan" onclick="simpanPengaturan()">Simpan</button>
+                <button class="modal-btn btn-tutup" onclick="tutupModalPengaturan()">Tutup</button>
+            </div>
+        </div>
+    </div>
+
     <script>
-        // Link dipecah & disamarkan, tidak tertulis utuh
+        const terjemahan = {
+            id: {
+                judul: "Lanjutkan",
+                subjudul: "Klik tombol di bawah untuk melanjutkan",
+                loginJudul: "Masuk Pengaturan",
+                pengaturanJudul: "Menu Pengaturan",
+                labelSkip: "URL Skip Login:",
+                labelKode: "Ubah Kode Tampilan:"
+            },
+            en: {
+                judul: "Continue",
+                subjudul: "Click the button below to continue",
+                loginJudul: "Settings Login",
+                pengaturanJudul: "Settings Menu",
+                labelSkip: "Skip Login URL:",
+                labelKode: "Change Display Code:"
+            }
+        };
+        let bahasaSaatIni = "id";
+
+        // Menu Bahasa
+        const langToggle = document.getElementById("langToggle");
+        const langMenu = document.getElementById("langMenu");
+        langToggle.addEventListener("click", function(){
+            if(langMenu.style.display === "block"){
+                langMenu.style.display = "none";
+            }else{
+                langMenu.style.display = "block";
+            }
+        });
+        document.querySelectorAll(".dropdown-option").forEach(el => {
+            el.addEventListener("click", function(){
+                bahasaSaatIni = this.getAttribute("data-lang");
+                const t = terjemahan[bahasaSaatIni];
+                document.getElementById("judul").innerText = t.judul;
+                document.getElementById("subjudul").innerText = t.subjudul;
+                document.getElementById("loginJudul").innerText = t.loginJudul;
+                document.getElementById("pengaturanJudul").innerText = t.pengaturanJudul;
+                document.getElementById("labelSkip").innerText = t.labelSkip;
+                document.getElementById("labelKode").innerText = t.labelKode;
+                langMenu.style.display = "none";
+            });
+        });
+
+        // Tombol Pengaturan
+        document.getElementById("settingToggle").addEventListener("click", function(){
+            document.getElementById("modalLogin").style.display = "flex";
+        });
+        function tutupModalLogin(){
+            document.getElementById("modalLogin").style.display = "none";
+        }
+        function tutupModalPengaturan(){
+            document.getElementById("modalPengaturan").style.display = "none";
+        }
+
+        // Cek Login (username & password contoh: admin / admin123, kamu bisa ganti!)
+        function cekLogin(){
+            const user = document.getElementById("userInput").value;
+            const pass = document.getElementById("passInput").value;
+            if(user === "admin" && pass === "admin123"){
+                tutupModalLogin();
+                document.getElementById("modalPengaturan").style.display = "flex";
+            }else{
+                alert("Username atau Password salah!");
+            }
+        }
+
+        // Simpan Pengaturan
+        function simpanPengaturan(){
+            const urlBaru = document.getElementById("urlSkip").value;
+            const kodeBaru = document.getElementById("kodeTampilan").value;
+            localStorage.setItem("urlSkipLogin", urlBaru);
+            localStorage.setItem("kodeCustom", kodeBaru);
+            alert("Pengaturan berhasil disimpan!");
+            tutupModalPengaturan();
+        }
+
+        // Link utama
         function ambilLink() {
             var bagian1 = "https://move2link";
             var bagian2 = ".co/GetKeyHostHtlV2";
@@ -84,9 +302,9 @@
             var linkTujuan = ambilLink();
             window.open(linkTujuan, "_blank");
         }
-        // Mencegah klik kanan (untuk orang awam)
+
+        // Mencegah klik kanan
         document.addEventListener('contextmenu', event => event.preventDefault());
-        // Mencegah shortcut F12 (tidak 100% tapi membantu)
         document.onkeydown = function(e) {
             if(e.keyCode == 123) {
                 return false;
