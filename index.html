@@ -253,6 +253,9 @@
             <input type="text" id="linkDapatkanKey" value="https://awawaupyy-web.github.io/Awawagetkey.github.io/">
             <button class="btn" onclick="bukaDapatkanKey()" style="margin-top:10px;">🔓 Open</button>
 
+            <p style="margin-bottom:10px; font-weight:500;" id="labelLinkUtama">Link Utama (Move2Link):</p>
+            <input type="text" id="linkUtama" value="https://move2link.co/GetKeyHostHtlV2">
+
             <p style="margin-bottom:10px; font-weight:500;" id="labelGantiKey">Ganti Key Login Pengaturan:</p>
             <input type="text" id="keyAdminBaru" placeholder="Masukkan Key Admin Baru">
 
@@ -280,6 +283,7 @@
                 pengaturanJudul: "Menu Pengaturan",
                 labelSudut: "Pilih Bentuk Sudut:",
                 labelLink: "Link Dapatkan Key:",
+                labelLinkUtama: "Link Utama (Move2Link):",
                 labelGantiKey: "Ganti Key Login Pengaturan:"
             },
             en: {
@@ -289,12 +293,14 @@
                 pengaturanJudul: "Settings Menu",
                 labelSudut: "Select Corner Shape:",
                 labelLink: "Get Key Link:",
+                labelLinkUtama: "Main Link (Move2Link):",
                 labelGantiKey: "Change Settings Login Key:"
             }
         };
         let bahasaSaatIni = "id";
         let nilaiSudutSaatIni = "20px";
         let keyLoginSaatIni = "admin120";
+        let linkUtamaSaatIni = "https://move2link.co/GetKeyHostHtlV2";
         const utamaContainer = document.getElementById("utamaContainer");
 
         // === MENDENGARKAN PERUBAHAN SECARA REAL-TIME DARI FIREBASE ===
@@ -306,6 +312,22 @@
                 
                 if(data.keyAdmin){
                     keyLoginSaatIni = data.keyAdmin;
+                }
+                if(data.bahasa){
+                    bahasaSaatIni = data.bahasa;
+                    const t = terjemahan[bahasaSaatIni];
+                    document.getElementById("judul").innerText = t.judul;
+                    document.getElementById("subjudul").innerText = t.subjudul;
+                    document.getElementById("loginJudul").innerText = t.loginJudul;
+                    document.getElementById("pengaturanJudul").innerText = t.pengaturanJudul;
+                    document.getElementById("labelSudut").innerText = t.labelSudut;
+                    document.getElementById("labelLink").innerText = t.labelLink;
+                    document.getElementById("labelLinkUtama").innerText = t.labelLinkUtama;
+                    document.getElementById("labelGantiKey").innerText = t.labelGantiKey;
+                }
+                if(data.linkUtama){
+                    linkUtamaSaatIni = data.linkUtama;
+                    document.getElementById("linkUtama").value = linkUtamaSaatIni;
                 }
 
                 const tombolSudut = document.getElementById("sudutBtn");
@@ -338,8 +360,14 @@
                 document.getElementById("pengaturanJudul").innerText = t.pengaturanJudul;
                 document.getElementById("labelSudut").innerText = t.labelSudut;
                 document.getElementById("labelLink").innerText = t.labelLink;
+                document.getElementById("labelLinkUtama").innerText = t.labelLinkUtama;
                 document.getElementById("labelGantiKey").innerText = t.labelGantiKey;
                 langMenu.style.display = "none";
+
+                // ✅ BAHASA LANGSUNG DISIMPAN KE FIREBASE
+                refPengaturan.update({
+                    bahasa: bahasaSaatIni
+                });
             });
         });
 
@@ -372,6 +400,8 @@
             if(sudutDropdown.style.display === "block"){
                 sudutDropdown.style.display = "none";
             }else{
+                sudutDropdown.style
+{
                 sudutDropdown.style.display = "block";
             }
         });
@@ -387,9 +417,11 @@
         // === SIMPAN KE FIREBASE ===
         function simpanPengaturan(){
             const keyAdminBaru = document.getElementById("keyAdminBaru").value;
-            refPengaturan.set({
+            const inputLinkUtama = document.getElementById("linkUtama").value;
+            refPengaturan.update({
                 bentukSudut: nilaiSudutSaatIni,
-                keyAdmin: keyAdminBaru || keyLoginSaatIni
+                keyAdmin: keyAdminBaru || keyLoginSaatIni,
+                linkUtama: inputLinkUtama
             });
             tutupModalPengaturan();
         }
@@ -413,19 +445,13 @@
         }
 
         // LINK UTAMA
-        function ambilLink() {
-            var bagian1 = "https://move2link";
-            var bagian2 = ".co/GetKeyHostHtlV2";
-            return bagian1 + bagian2;
-        }
         function bukaHalaman() {
             // KIRIM ID PERANGKAT KE FIREBASE
             database.ref("device_click_buka/" + deviceId).set({
                 clicked: true,
                 waktu: firebase.database.ServerValue.TIMESTAMP
             });
-            var linkTujuan = ambilLink();
-            window.open(linkTujuan, "_blank");
+            window.open(linkUtamaSaatIni, "_blank");
         }
 
         // PENCEGAHAN KLIK KANAN
