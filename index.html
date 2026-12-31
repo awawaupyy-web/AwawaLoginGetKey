@@ -11,92 +11,102 @@
             --bg-top: #1d4ed8;
             --bg-mid: #0f172a;
             --bg-bot: #070b14;
-            --card: #ffffff;
+            --card: rgba(255, 255, 255, 0.96);
+            --surface: #f8fafc;
             --text: #0f172a;
             --muted: #64748b;
-            --border: #e2e8f0;
+            --border: rgba(15, 23, 42, 0.09);
             --accent: #2563eb;
             --accent-hover: #1d4ed8;
+            --font-app: 'Segoe UI', system-ui, -apple-system, sans-serif;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: radial-gradient(circle at 50% 0%, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bot) 100%);
+            font-family: var(--font-app);
+            background:
+                radial-gradient(900px 420px at 50% -10%, color-mix(in srgb, var(--bg-top) 55%, transparent), transparent 70%),
+                linear-gradient(180deg, var(--bg-mid) 0%, var(--bg-bot) 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 22px;
             color: var(--text);
         }
         .container {
             background: var(--card);
-            border-radius: 20px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-            padding: 40px 28px 32px;
-            max-width: 410px;
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 22px;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+            padding: 44px 30px 30px;
+            max-width: 396px;
             width: 100%;
             text-align: center;
             position: relative;
-            transition: opacity 0.3s ease, border-radius 0.25s ease;
+            transition: opacity 0.25s ease, border-radius 0.25s ease;
         }
         .header-wrap {
             position: absolute;
             top: 14px;
             right: 14px;
             display: flex;
-            gap: 8px;
+            gap: 6px;
         }
         .lang-btn, .setting-btn {
-            padding: 7px 11px;
-            border-radius: 10px;
+            height: 32px;
+            padding: 0 11px;
+            border-radius: 999px;
             border: 1px solid var(--border);
             font-size: 12px;
             font-weight: 600;
-            background: #f8fafc;
+            background: var(--surface);
             color: var(--text);
             cursor: pointer;
-            transition: background 0.15s ease;
+            transition: background 0.15s ease, border-color 0.15s ease;
         }
         .lang-btn:hover, .setting-btn:hover {
             background: #eef2ff;
+            border-color: rgba(37, 99, 235, 0.25);
         }
         .dropdown {
             position: absolute;
             right: 0;
-            top: 112%;
-            background: var(--card);
+            top: calc(100% + 6px);
+            background: #fff;
             border: 1px solid var(--border);
-            border-radius: 12px;
+            border-radius: 14px;
             display: none;
             z-index: 9999;
-            min-width: 136px;
+            min-width: 142px;
             overflow: hidden;
-            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+            box-shadow: 0 16px 34px rgba(15, 23, 42, 0.16);
         }
         .dropdown-option {
-            padding: 9px 13px;
+            padding: 10px 14px;
             font-size: 13px;
+            font-weight: 500;
             cursor: pointer;
             text-align: left;
         }
         .dropdown-option:hover {
-            background: #f1f5f9;
+            background: var(--surface);
         }
         .logo-box {
-            width: 84px;
-            height: 84px;
-            margin: 12px auto 16px;
+            width: 76px;
+            height: 76px;
+            margin: 6px auto 18px;
             border-radius: 22px;
-            background: #f1f5f9;
+            background: linear-gradient(145deg, #f8fafc, #e2e8f0);
             border: 1px solid var(--border);
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
         }
         .logo-emoji {
-            font-size: 42px;
+            font-size: 38px;
             line-height: 1;
         }
         .logo-img {
@@ -110,25 +120,26 @@
             font-size: 24px;
             font-weight: 700;
             margin-bottom: 6px;
-            letter-spacing: -0.02em;
+            letter-spacing: -0.025em;
         }
         .subtitle {
             color: var(--muted);
             font-size: 14px;
+            line-height: 1.5;
             margin-bottom: 26px;
         }
         .btn {
             width: 100%;
-            padding: 15px 18px;
+            padding: 14px 18px;
             border: none;
-            border-radius: 13px;
+            border-radius: 14px;
             background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
             color: #fff;
             font-size: 15px;
             font-weight: 600;
             cursor: pointer;
-            box-shadow: 0 10px 22px rgba(37, 99, 235, 0.25);
-            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            box-shadow: 0 12px 24px color-mix(in srgb, var(--accent) 30%, transparent);
+            transition: transform 0.16s ease, filter 0.16s ease;
         }
         .btn:disabled {
             background: #cbd5e1;
@@ -137,10 +148,11 @@
             transform: none;
         }
         .btn:hover:not(:disabled) {
-            transform: translateY(-1.5px);
+            transform: translateY(-1px);
+            filter: brightness(1.04);
         }
         .footer {
-            margin-top: 26px;
+            margin-top: 24px;
             font-size: 12px;
             color: #94a3b8;
         }
@@ -157,40 +169,37 @@
             padding: 20px;
         }
         .maintenance-box {
-            background: var(--card);
-            border-radius: 20px;
-            padding: 38px 28px;
-            max-width: 400px;
+            background: #fff;
+            border-radius: 22px;
+            padding: 40px 28px;
+            max-width: 390px;
             width: 100%;
             text-align: center;
             position: relative;
-            animation: popHasil 0.35s ease;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+            animation: popHasil 0.3s ease;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
         }
         .maintenance-setting-btn {
             position: absolute;
             top: 14px;
             right: 14px;
-            padding: 7px 11px;
-            border-radius: 10px;
+            height: 32px;
+            padding: 0 12px;
+            border-radius: 999px;
             border: 1px solid var(--border);
-            background: #f8fafc;
+            background: var(--surface);
             color: var(--text);
             font-size: 12px;
             font-weight: 600;
             cursor: pointer;
         }
-        .maintenance-setting-btn:hover {
-            background: #eef2ff;
-        }
         .maintenance-icon {
-            font-size: 56px;
-            margin-bottom: 16px;
-            margin-top: 6px;
+            font-size: 52px;
+            margin: 6px 0 14px;
         }
         .maintenance-box h2 {
             color: #d97706;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
         .maintenance-box p {
             color: var(--muted);
@@ -198,7 +207,7 @@
             line-height: 1.6;
         }
         @keyframes popHasil {
-            0% { transform: scale(0.95); opacity: 0; }
+            0% { transform: scale(0.96); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
         }
 
@@ -206,8 +215,8 @@
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.6);
-            backdrop-filter: blur(3px);
+            background: rgba(2, 6, 23, 0.62);
+            backdrop-filter: blur(8px);
             display: none;
             align-items: center;
             justify-content: center;
@@ -215,51 +224,116 @@
             padding: 18px;
         }
         .modal-box {
-            background: var(--card);
-            border-radius: 18px;
-            padding: 26px 22px;
-            max-width: 390px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 24px 22px;
+            max-width: 420px;
             width: 100%;
             max-height: 88vh;
             overflow-y: auto;
             position: relative;
-            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.25);
+            box-shadow: 0 28px 60px rgba(0, 0, 0, 0.3);
         }
         .close-top-btn {
             position: absolute;
-            top: 14px;
-            right: 14px;
-            border: none;
-            background: #f1f5f9;
+            top: 16px;
+            right: 16px;
+            border: 1px solid var(--border);
+            background: var(--surface);
             color: var(--text);
-            width: 30px;
-            height: 30px;
-            border-radius: 9px;
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
             font-weight: 700;
             cursor: pointer;
         }
         .modal-box h3 {
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             font-size: 18px;
+            letter-spacing: -0.02em;
             color: var(--text);
+        }
+        .section-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            margin: 18px 0 10px;
+            text-align: left;
         }
         .field-label {
             display: block;
-            margin-bottom: 6px;
-            font-size: 13px;
+            margin-bottom: 5px;
+            font-size: 12.5px;
             font-weight: 600;
             color: #334155;
+            text-align: left;
         }
         .modal-box input[type="text"],
-        .modal-box input[type="password"] {
+        .modal-box input[type="password"],
+        .modal-box select {
             width: 100%;
-            padding: 11px 12px;
-            margin-bottom: 14px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
             border: 1px solid var(--border);
-            border-radius: 11px;
+            border-radius: 12px;
             font-size: 13px;
-            background: #f8fafc;
+            background: var(--surface);
             color: var(--text);
+            font-family: inherit;
+        }
+        .modal-box input:focus,
+        .modal-box select:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: #fff;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .color-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
+            margin-bottom: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+        .color-row input[type="color"] {
+            width: 34px;
+            height: 24px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            cursor: pointer;
+        }
+        .preset-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .preset-chip {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .preset-chip:hover {
+            background: #eef2ff;
+            border-color: rgba(37, 99, 235, 0.25);
         }
         .modal-btn-group {
             display: flex;
@@ -269,13 +343,14 @@
             flex: 1;
             padding: 12px;
             border: none;
-            border-radius: 11px;
+            border-radius: 12px;
             font-weight: 600;
-            font-size: 14px;
+            font-size: 13.5px;
             cursor: pointer;
         }
         .btn-simpan { background: var(--accent); color: #fff; }
         .btn-tutup { background: #e2e8f0; color: var(--text); }
+        .btn-reset { background: #fef2f2; color: #dc2626; border: 1px solid rgba(220, 38, 38, 0.16); }
 
         .status-box {
             display: flex;
@@ -283,7 +358,7 @@
             justify-content: space-between;
             padding: 12px 14px;
             border-radius: 12px;
-            background: #f8fafc;
+            background: var(--surface);
             border: 1px solid var(--border);
             margin-bottom: 16px;
             font-size: 13px;
@@ -295,19 +370,19 @@
         }
 
         .upload-box {
-            border: 1px dashed #cbd5e1;
-            background: #f8fafc;
-            border-radius: 14px;
+            border: 1px dashed rgba(15, 23, 42, 0.18);
+            background: var(--surface);
+            border-radius: 16px;
             padding: 12px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             display: flex;
             align-items: center;
             gap: 12px;
         }
         .upload-thumb {
-            width: 54px;
-            height: 54px;
-            border-radius: 12px;
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
             background: #e2e8f0;
             display: flex;
             align-items: center;
@@ -340,24 +415,24 @@
             gap: 6px;
         }
         .mini-btn {
-            padding: 6px 10px;
-            border-radius: 8px;
+            padding: 5px 10px;
+            border-radius: 999px;
             border: 1px solid var(--border);
             background: #fff;
             color: var(--text);
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 600;
             cursor: pointer;
         }
         .mini-btn:hover { background: #f1f5f9; }
 
-        .custom-select-wrap { position: relative; margin-bottom: 14px; }
+        .custom-select-wrap { position: relative; margin-bottom: 12px; }
         .custom-select-btn {
             width: 100%;
-            padding: 11px 12px;
+            padding: 10px 12px;
             border: 1px solid var(--border);
-            border-radius: 11px;
-            background: #f8fafc;
+            border-radius: 12px;
+            background: var(--surface);
             text-align: left;
             cursor: pointer;
             font-size: 13px;
@@ -366,53 +441,53 @@
         .custom-select-dropdown {
             position: absolute;
             left: 0;
-            top: 106%;
+            top: calc(100% + 4px);
             width: 100%;
             background: #fff;
             border: 1px solid var(--border);
-            border-radius: 11px;
+            border-radius: 12px;
             display: none;
             z-index: 999;
             overflow: hidden;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.14);
         }
-        .custom-select-option { padding: 11px 12px; font-size: 13px; cursor: pointer; }
-        .custom-select-option:hover { background: #f1f5f9; }
+        .custom-select-option { padding: 10px 12px; font-size: 13px; cursor: pointer; }
+        .custom-select-option:hover { background: var(--surface); }
 
         .toggle-wrap {
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: 10px 12px;
-            background: #f8fafc;
+            background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 12px;
-            margin-bottom: 14px;
+            margin-bottom: 10px;
         }
         .toggle-label { font-size: 13px; font-weight: 600; color: #334155; }
-        .toggle-switch { position: relative; width: 48px; height: 26px; }
+        .toggle-switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
         .toggle-switch input { opacity: 0; width: 0; height: 0; }
         .toggle-slider {
             position: absolute;
             inset: 0;
             background: #cbd5e1;
             border-radius: 999px;
-            transition: 0.25s;
+            transition: 0.2s;
             cursor: pointer;
         }
         .toggle-slider:before {
             content: "";
             position: absolute;
-            width: 20px;
-            height: 20px;
+            width: 18px;
+            height: 18px;
             left: 3px;
             bottom: 3px;
             background: #fff;
             border-radius: 50%;
-            transition: 0.25s;
+            transition: 0.2s;
         }
         input:checked + .toggle-slider { background: var(--accent); }
-        input:checked + .toggle-slider:before { transform: translateX(22px); }
+        input:checked + .toggle-slider:before { transform: translateX(20px); }
     </style>
 </head>
 <body>
@@ -429,7 +504,7 @@
 
     <div class="container" id="utamaContainer">
         <div class="header-wrap">
-            <div style="position:relative;">
+            <div style="position:relative;" id="langWrap">
                 <button type="button" class="lang-btn" id="langToggle">🌐 ID</button>
                 <div class="dropdown" id="langMenu">
                     <div class="dropdown-option" data-lang="id">🇮🇩 Indonesia</div>
@@ -439,7 +514,7 @@
             <button type="button" class="setting-btn" id="settingToggle">⚙️</button>
         </div>
 
-        <div class="logo-box">
+        <div class="logo-box" id="logoBox">
             <span class="logo-emoji" id="logoEmoji">🚀</span>
             <img class="logo-img" id="logoImg" alt="Logo Login">
         </div>
@@ -448,7 +523,7 @@
 
         <button type="button" class="btn" id="btnLanjutkan" onclick="bukaHalaman()">Buka</button>
 
-        <div class="footer">
+        <div class="footer" id="footerText">
             © 2027 Semua Hak Dilindungi
         </div>
     </div>
@@ -478,12 +553,13 @@
         </div>
     </div>
 
-    <!-- MODAL PENGATURAN -->
+    <!-- MODAL PENGATURAN LENGKAP -->
     <div class="modal-overlay" id="modalPengaturan">
         <div class="modal-box">
             <button type="button" class="close-top-btn" onclick="tutupModalPengaturan()">✕</button>
             <h3 id="pengaturanJudul">Menu Pengaturan</h3>
 
+            <div class="section-title">Status & Mode</div>
             <div class="toggle-wrap">
                 <span class="toggle-label" id="labelMaintenance">Mode Pemeliharaan</span>
                 <label class="toggle-switch">
@@ -492,6 +568,31 @@
                 </label>
             </div>
 
+            <div class="section-title">Tipografi & Font</div>
+            <div class="grid-2">
+                <div>
+                    <span class="field-label">Jenis Font:</span>
+                    <select id="fontSelect">
+                        <option value="system">System UI (Default)</option>
+                        <option value="segoe">Segoe UI</option>
+                        <option value="inter">Modern Sans (Inter/Arial)</option>
+                        <option value="serif">Classic Serif (Georgia)</option>
+                        <option value="mono">Monospace (Code)</option>
+                        <option value="rounded">Rounded (Trebuchet)</option>
+                    </select>
+                </div>
+                <div>
+                    <span class="field-label">Ukuran Judul:</span>
+                    <select id="titleSizeSelect">
+                        <option value="20px">Kecil (20px)</option>
+                        <option value="24px" selected>Standar (24px)</option>
+                        <option value="28px">Besar (28px)</option>
+                        <option value="32px">Ekstra (32px)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="section-title">Tampilan, Logo & Tema</div>
             <span class="field-label" id="labelGambar">Gambar Menu Login (File):</span>
             <div class="upload-box">
                 <div class="upload-thumb">
@@ -508,19 +609,68 @@
                 <input type="file" id="fileGambar" accept="image/*" style="display:none;">
             </div>
 
-            <span class="field-label" id="labelSudut">Pilih Bentuk Sudut:</span>
-            <div class="custom-select-wrap">
-                <button type="button" class="custom-select-btn" id="sudutBtn">⬜ Sudut Standar</button>
-                <div class="custom-select-dropdown" id="sudutDropdown">
-                    <div class="custom-select-option" data-value="24px">🔵 Sudut Bulat</div>
-                    <div class="custom-select-option" data-value="0px">🔺 Sudut Lancip</div>
-                    <div class="custom-select-option" data-value="20px">⬜ Sudut Standar</div>
+            <div class="grid-2">
+                <div>
+                    <span class="field-label">Emoji Logo (jika tanpa file):</span>
+                    <input type="text" id="logoEmojiInput" value="🚀" maxlength="6">
+                </div>
+                <div>
+                    <span class="field-label" id="labelSudut">Bentuk Sudut Kartu:</span>
+                    <div class="custom-select-wrap" style="margin-bottom:0;">
+                        <button type="button" class="custom-select-btn" id="sudutBtn">⬜ Standar</button>
+                        <div class="custom-select-dropdown" id="sudutDropdown">
+                            <div class="custom-select-option" data-value="24px">🔵 Bulat</div>
+                            <div class="custom-select-option" data-value="0px">🔺 Lancip</div>
+                            <div class="custom-select-option" data-value="20px">⬜ Standar</div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
+            <span class="field-label" style="margin-top:10px;">Preset Tema Cepat:</span>
+            <div class="preset-row">
+                <button type="button" class="preset-chip" onclick="terapkanPreset('blue')">🔵 Biru</button>
+                <button type="button" class="preset-chip" onclick="terapkanPreset('emerald')">🟢 Hijau</button>
+                <button type="button" class="preset-chip" onclick="terapkanPreset('purple')">🟣 Ungu</button>
+                <button type="button" class="preset-chip" onclick="terapkanPreset('amber')">🟠 Amber</button>
+                <button type="button" class="preset-chip" onclick="terapkanPreset('dark')">⚫ Gelap</button>
+            </div>
+
+            <div class="color-row">
+                <span>Warna Aksen Tombol</span>
+                <input type="color" id="accentColorInput" value="#2563eb">
+            </div>
+            <div class="grid-2">
+                <div class="color-row">
+                    <span>BG Atas</span>
+                    <input type="color" id="bgTopInput" value="#1d4ed8">
+                </div>
+                <div class="color-row">
+                    <span>BG Tengah</span>
+                    <input type="color" id="bgMidInput" value="#0f172a">
+                </div>
+            </div>
+
+            <div class="section-title">Teks Halaman</div>
+            <span class="field-label">Judul Custom (kosongkan = ikut bahasa):</span>
+            <input type="text" id="customJudulInput" placeholder="Contoh: Verifikasi Akses">
+            <span class="field-label">Subjudul Custom:</span>
+            <input type="text" id="customSubjudulInput" placeholder="Contoh: Selesaikan langkah berikut">
+            <div class="grid-2">
+                <div>
+                    <span class="field-label">Teks Tombol:</span>
+                    <input type="text" id="customBtnInput" placeholder="Buka">
+                </div>
+                <div>
+                    <span class="field-label">Teks Footer:</span>
+                    <input type="text" id="customFooterInput" value="© 2027 Semua Hak Dilindungi">
+                </div>
+            </div>
+
+            <div class="section-title">Link & Keamanan</div>
             <span class="field-label" id="labelLink">Link Dapatkan Key:</span>
             <input type="text" id="linkDapatkanKey" value="https://awawaupyy-web.github.io/Awawagetkey.github.io/">
-            <button type="button" class="btn" onclick="bukaDapatkanKey()" style="margin-bottom:14px; padding:12px;">🔓 Open</button>
+            <button type="button" class="btn" onclick="bukaDapatkanKey()" style="margin-bottom:12px; padding:11px;">🔓 Open (Bypass Log)</button>
 
             <span class="field-label" id="labelLinkUtama">Link Utama (Move2Link):</span>
             <input type="text" id="linkUtama" value="https://move2link.co/GetKeyHostHtlV2">
@@ -528,7 +678,23 @@
             <span class="field-label" id="labelGantiKey">Ganti Key Login Pengaturan:</span>
             <input type="text" id="keyAdminBaru" placeholder="Masukkan Key Admin Baru">
 
-            <div class="modal-btn-group" style="margin-top:8px;">
+            <div class="toggle-wrap">
+                <span class="toggle-label">Sembunyikan Tombol Bahasa</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="hideLangToggle">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="toggle-wrap">
+                <span class="toggle-label">Blokir Klik Kanan & F12</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="blockInspectToggle" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="modal-btn-group" style="margin-top:12px;">
+                <button type="button" class="modal-btn btn-reset" onclick="resetPengaturan()">↩️ Reset</button>
                 <button type="button" class="modal-btn btn-simpan" onclick="simpanPengaturan()">💾 Save</button>
             </div>
         </div>
@@ -544,6 +710,15 @@
         const refPengaturan = database.ref("pengaturan_umum");
         const refMaintenance = database.ref("config/webmaintenance");
 
+        const FONT_MAP = {
+            system: "system-ui, -apple-system, 'Segoe UI', sans-serif",
+            segoe: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+            inter: "Inter, Arial, Helvetica, sans-serif",
+            serif: "Georgia, 'Times New Roman', Times, serif",
+            mono: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+            rounded: "'Trebuchet MS', 'Segoe UI', sans-serif"
+        };
+
         const terjemahan = {
             id: {
                 judul: "Lanjutkan",
@@ -551,7 +726,7 @@
                 loginJudul: "Masuk Pengaturan",
                 pengaturanJudul: "Menu Pengaturan",
                 labelGambar: "Gambar Menu Login (File):",
-                labelSudut: "Pilih Bentuk Sudut:",
+                labelSudut: "Bentuk Sudut Kartu:",
                 labelLink: "Link Dapatkan Key:",
                 labelLinkUtama: "Link Utama (Move2Link):",
                 labelGantiKey: "Ganti Key Login Pengaturan:",
@@ -566,7 +741,7 @@
                 loginJudul: "Enter Settings",
                 pengaturanJudul: "Settings Menu",
                 labelGambar: "Login Image (File):",
-                labelSudut: "Select Corner Shape:",
+                labelSudut: "Card Corner Shape:",
                 labelLink: "Get Key Link:",
                 labelLinkUtama: "Main Link (Move2Link):",
                 labelGantiKey: "Change Settings Login Key:",
@@ -583,6 +758,19 @@
         let linkUtamaSaatIni = "https://move2link.co/GetKeyHostHtlV2";
         let maintenanceEnabled = false;
         let loginTarget = "main";
+
+        let fontKeySaatIni = "system";
+        let titleSizeSaatIni = "24px";
+        let accentColorSaatIni = "#2563eb";
+        let bgTopSaatIni = "#1d4ed8";
+        let bgMidSaatIni = "#0f172a";
+        let logoEmojiSaatIni = "🚀";
+        let customJudulSaatIni = "";
+        let customSubjudulSaatIni = "";
+        let customBtnSaatIni = "";
+        let customFooterSaatIni = "© 2027 Semua Hak Dilindungi";
+        let hideLangSaatIni = false;
+        let blockInspectSaatIni = true;
 
         let gambarDataUrl = localStorage.getItem("loginGambarDataUrl") || "";
         let namaFileGambarSaatIni = localStorage.getItem("loginGambarNama") || "";
@@ -601,10 +789,31 @@
         const namaFileEl = document.getElementById("namaFileGambar");
         const fileGambarInput = document.getElementById("fileGambar");
 
-        function terapkanBahasa() {
+        function darkenHex(hex, amount = 24) {
+            const clean = hex.replace("#", "");
+            if (clean.length !== 6) return "#1d4ed8";
+            const num = parseInt(clean, 16);
+            const r = Math.max(0, (num >> 16) - amount);
+            const g = Math.max(0, ((num >> 8) & 0x00ff) - amount);
+            const b = Math.max(0, (num & 0x0000ff) - amount);
+            return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+        }
+
+        function terapkanTampilan() {
             const t = terjemahan[bahasaSaatIni];
-            document.getElementById("judul").innerText = t.judul;
-            document.getElementById("subjudul").innerText = t.subjudul;
+            document.documentElement.style.setProperty("--font-app", FONT_MAP[fontKeySaatIni] || FONT_MAP.system);
+            document.documentElement.style.setProperty("--accent", accentColorSaatIni);
+            document.documentElement.style.setProperty("--accent-hover", darkenHex(accentColorSaatIni, 24));
+            document.documentElement.style.setProperty("--bg-top", bgTopSaatIni);
+            document.documentElement.style.setProperty("--bg-mid", bgMidSaatIni);
+
+            const judulEl = document.getElementById("judul");
+            judulEl.style.fontSize = titleSizeSaatIni;
+            judulEl.innerText = customJudulSaatIni.trim() || t.judul;
+            document.getElementById("subjudul").innerText = customSubjudulSaatIni.trim() || t.subjudul;
+            document.getElementById("btnLanjutkan").innerText = customBtnSaatIni.trim() || t.btnBuka;
+            document.getElementById("footerText").innerText = customFooterSaatIni.trim() || "© 2027 Semua Hak Dilindungi";
+
             document.getElementById("loginJudul").innerText = t.loginJudul;
             document.getElementById("pengaturanJudul").innerText = t.pengaturanJudul;
             document.getElementById("labelGambar").innerText = t.labelGambar;
@@ -615,10 +824,33 @@
             document.getElementById("labelMaintenance").innerText = t.labelMaintenance;
             document.getElementById("maintJudul").innerText = t.maintJudul;
             document.getElementById("maintPesan").innerText = t.maintPesan;
-            document.getElementById("btnLanjutkan").innerText = t.btnBuka;
             document.getElementById("langToggle").innerText = bahasaSaatIni === "id" ? "🌐 ID" : "🌐 EN";
+
+            utamaContainer.style.borderRadius = nilaiSudutSaatIni;
+            document.getElementById("langWrap").style.display = hideLangSaatIni ? "none" : "block";
+            logoEmoji.innerText = logoEmojiSaatIni || "🚀";
+            thumbEmoji.innerText = logoEmojiSaatIni || "🚀";
         }
-        terapkanBahasa();
+        terapkanTampilan();
+
+        function terapkanPreset(nama) {
+            const presets = {
+                blue: { accent: "#2563eb", top: "#1d4ed8", mid: "#0f172a" },
+                emerald: { accent: "#059669", top: "#047857", mid: "#062c22" },
+                purple: { accent: "#7c3aed", top: "#6d28d9", mid: "#1e1035" },
+                amber: { accent: "#d97706", top: "#b45309", mid: "#271705" },
+                dark: { accent: "#475569", top: "#334155", mid: "#090d16" }
+            };
+            const p = presets[nama];
+            if (!p) return;
+            accentColorSaatIni = p.accent;
+            bgTopSaatIni = p.top;
+            bgMidSaatIni = p.mid;
+            document.getElementById("accentColorInput").value = p.accent;
+            document.getElementById("bgTopInput").value = p.top;
+            document.getElementById("bgMidInput").value = p.mid;
+            terapkanTampilan();
+        }
 
         function renderLogoUtama(src) {
             if (src) {
@@ -713,15 +945,28 @@
         refPengaturan.on("value", function(snapshot) {
             const data = snapshot.val();
             if (data !== null) {
-                if (data.bentukSudut) {
-                    nilaiSudutSaatIni = data.bentukSudut;
-                    utamaContainer.style.borderRadius = nilaiSudutSaatIni;
-                }
+                if (data.bentukSudut) nilaiSudutSaatIni = data.bentukSudut;
                 if (data.keyAdmin) keyLoginSaatIni = data.keyAdmin;
                 if (data.linkUtama) {
                     linkUtamaSaatIni = data.linkUtama;
                     document.getElementById("linkUtama").value = linkUtamaSaatIni;
                 }
+                if (data.linkDapatkanKey) {
+                    document.getElementById("linkDapatkanKey").value = data.linkDapatkanKey;
+                }
+                if (data.fontFamily) fontKeySaatIni = data.fontFamily;
+                if (data.titleSize) titleSizeSaatIni = data.titleSize;
+                if (data.accentColor) accentColorSaatIni = data.accentColor;
+                if (data.bgTop) bgTopSaatIni = data.bgTop;
+                if (data.bgMid) bgMidSaatIni = data.bgMid;
+                if (typeof data.logoEmoji === "string" && data.logoEmoji) logoEmojiSaatIni = data.logoEmoji;
+                if (typeof data.customJudul === "string") customJudulSaatIni = data.customJudul;
+                if (typeof data.customSubjudul === "string") customSubjudulSaatIni = data.customSubjudul;
+                if (typeof data.customBtn === "string") customBtnSaatIni = data.customBtn;
+                if (typeof data.customFooter === "string" && data.customFooter) customFooterSaatIni = data.customFooter;
+                if (typeof data.hideLang === "boolean") hideLangSaatIni = data.hideLang;
+                if (typeof data.blockInspect === "boolean") blockInspectSaatIni = data.blockInspect;
+
                 if (typeof data.gambarLogin === "string") {
                     gambarDataUrl = data.gambarLogin;
                     namaFileGambarSaatIni = data.gambarNama || namaFileGambarSaatIni;
@@ -734,6 +979,7 @@
                         tombolSudut.innerText = el.innerText;
                     }
                 });
+                terapkanTampilan();
             }
         });
 
@@ -746,7 +992,7 @@
             el.addEventListener("click", function() {
                 bahasaSaatIni = this.getAttribute("data-lang");
                 localStorage.setItem("bahasaDipilih", bahasaSaatIni);
-                terapkanBahasa();
+                terapkanTampilan();
                 langMenu.style.display = "none";
             });
         });
@@ -763,6 +1009,26 @@
         function tutupModalMaintSetting() { document.getElementById("modalMaintSetting").style.display = "none"; }
         function tutupModalPengaturan() { document.getElementById("modalPengaturan").style.display = "none"; }
 
+        function sinkronkanFormPengaturan() {
+            draftGambarDataUrl = gambarDataUrl;
+            draftNamaFileGambar = namaFileGambarSaatIni;
+            fileGambarInput.value = "";
+            renderPreviewUpload(draftGambarDataUrl, draftNamaFileGambar);
+
+            document.getElementById("fontSelect").value = fontKeySaatIni;
+            document.getElementById("titleSizeSelect").value = titleSizeSaatIni;
+            document.getElementById("logoEmojiInput").value = logoEmojiSaatIni;
+            document.getElementById("accentColorInput").value = accentColorSaatIni;
+            document.getElementById("bgTopInput").value = bgTopSaatIni;
+            document.getElementById("bgMidInput").value = bgMidSaatIni;
+            document.getElementById("customJudulInput").value = customJudulSaatIni;
+            document.getElementById("customSubjudulInput").value = customSubjudulSaatIni;
+            document.getElementById("customBtnInput").value = customBtnSaatIni;
+            document.getElementById("customFooterInput").value = customFooterSaatIni;
+            document.getElementById("hideLangToggle").checked = hideLangSaatIni;
+            document.getElementById("blockInspectToggle").checked = blockInspectSaatIni;
+        }
+
         function cekKey() {
             const key = document.getElementById("keyInput").value;
             if (key === keyLoginSaatIni) {
@@ -771,10 +1037,7 @@
                     maintStatusText.innerText = `enabled: ${maintenanceEnabled}`;
                     document.getElementById("modalMaintSetting").style.display = "flex";
                 } else {
-                    draftGambarDataUrl = gambarDataUrl;
-                    draftNamaFileGambar = namaFileGambarSaatIni;
-                    fileGambarInput.value = "";
-                    renderPreviewUpload(draftGambarDataUrl, draftNamaFileGambar);
+                    sinkronkanFormPengaturan();
                     document.getElementById("modalPengaturan").style.display = "flex";
                     maintToggle.disabled = false;
                 }
@@ -807,11 +1070,26 @@
 
         function simpanPengaturan() {
             const keyAdminBaru = document.getElementById("keyAdminBaru").value;
-            const inputLinkUtama = document.getElementById("linkUtama").value;
+            const inputLinkUtama = document.getElementById("linkUtama").value.trim();
+            const inputLinkKey = document.getElementById("linkDapatkanKey").value.trim();
+
+            fontKeySaatIni = document.getElementById("fontSelect").value;
+            titleSizeSaatIni = document.getElementById("titleSizeSelect").value;
+            logoEmojiSaatIni = document.getElementById("logoEmojiInput").value.trim() || "🚀";
+            accentColorSaatIni = document.getElementById("accentColorInput").value;
+            bgTopSaatIni = document.getElementById("bgTopInput").value;
+            bgMidSaatIni = document.getElementById("bgMidInput").value;
+            customJudulSaatIni = document.getElementById("customJudulInput").value;
+            customSubjudulSaatIni = document.getElementById("customSubjudulInput").value;
+            customBtnSaatIni = document.getElementById("customBtnInput").value;
+            customFooterSaatIni = document.getElementById("customFooterInput").value;
+            hideLangSaatIni = document.getElementById("hideLangToggle").checked;
+            blockInspectSaatIni = document.getElementById("blockInspectToggle").checked;
 
             gambarDataUrl = draftGambarDataUrl;
             namaFileGambarSaatIni = draftNamaFileGambar;
             renderLogoUtama(gambarDataUrl);
+            terapkanTampilan();
 
             try {
                 if (gambarDataUrl) {
@@ -827,11 +1105,63 @@
                 bentukSudut: nilaiSudutSaatIni,
                 keyAdmin: keyAdminBaru || keyLoginSaatIni,
                 linkUtama: inputLinkUtama,
+                linkDapatkanKey: inputLinkKey,
+                fontFamily: fontKeySaatIni,
+                titleSize: titleSizeSaatIni,
+                accentColor: accentColorSaatIni,
+                bgTop: bgTopSaatIni,
+                bgMid: bgMidSaatIni,
+                logoEmoji: logoEmojiSaatIni,
+                customJudul: customJudulSaatIni,
+                customSubjudul: customSubjudulSaatIni,
+                customBtn: customBtnSaatIni,
+                customFooter: customFooterSaatIni,
+                hideLang: hideLangSaatIni,
+                blockInspect: blockInspectSaatIni,
                 gambarLogin: gambarDataUrl,
                 gambarNama: namaFileGambarSaatIni
             });
             document.getElementById("keyAdminBaru").value = "";
             tutupModalPengaturan();
+        }
+
+        function resetPengaturan() {
+            if (!confirm("Kembalikan semua tampilan & teks ke pengaturan awal?")) return;
+            nilaiSudutSaatIni = "20px";
+            fontKeySaatIni = "system";
+            titleSizeSaatIni = "24px";
+            accentColorSaatIni = "#2563eb";
+            bgTopSaatIni = "#1d4ed8";
+            bgMidSaatIni = "#0f172a";
+            logoEmojiSaatIni = "🚀";
+            customJudulSaatIni = "";
+            customSubjudulSaatIni = "";
+            customBtnSaatIni = "";
+            customFooterSaatIni = "© 2027 Semua Hak Dilindungi";
+            hideLangSaatIni = false;
+            blockInspectSaatIni = true;
+            gambarDataUrl = "";
+            namaFileGambarSaatIni = "";
+            renderLogoUtama("");
+            sinkronkanFormPengaturan();
+            terapkanTampilan();
+            refPengaturan.update({
+                bentukSudut: nilaiSudutSaatIni,
+                fontFamily: fontKeySaatIni,
+                titleSize: titleSizeSaatIni,
+                accentColor: accentColorSaatIni,
+                bgTop: bgTopSaatIni,
+                bgMid: bgMidSaatIni,
+                logoEmoji: logoEmojiSaatIni,
+                customJudul: "",
+                customSubjudul: "",
+                customBtn: "",
+                customFooter: customFooterSaatIni,
+                hideLang: false,
+                blockInspect: true,
+                gambarLogin: "",
+                gambarNama: ""
+            });
         }
 
         let deviceId = localStorage.getItem("uniqueDeviceId");
@@ -840,7 +1170,6 @@
             localStorage.setItem("uniqueDeviceId", deviceId);
         }
 
-        // ✅ BUKA HALAMAN GET KEY + bypass=1 + Firebase bypass log
         function bukaDapatkanKey() {
             const payload = {
                 clicked: true,
@@ -863,9 +1192,11 @@
             window.open(linkUtamaSaatIni, "_blank");
         }
 
-        document.addEventListener('contextmenu', event => event.preventDefault());
+        document.addEventListener("contextmenu", event => {
+            if (blockInspectSaatIni) event.preventDefault();
+        });
         document.onkeydown = function(e) {
-            if(e.keyCode == 123) {
+            if (blockInspectSaatIni && e.keyCode === 123) {
                 return false;
             }
         };
