@@ -535,7 +535,6 @@
     </div>
 
     <script>
-        // === KONFIGURASI FIREBASE ===
         const firebaseConfig = {
             apiKey: "AIzaSyDJ7vrrXLGMZpUv6Gjo6mkeYz0u0X9bNZc",
             databaseURL: "https://awawagetkey-default-rtdb.asia-southeast1.firebasedatabase.app/"
@@ -583,7 +582,7 @@
         let keyLoginSaatIni = "@dmin102";
         let linkUtamaSaatIni = "https://move2link.co/GetKeyHostHtlV2";
         let maintenanceEnabled = false;
-        let loginTarget = "main"; // "main" | "maint_only"
+        let loginTarget = "main";
 
         let gambarDataUrl = localStorage.getItem("loginGambarDataUrl") || "";
         let namaFileGambarSaatIni = localStorage.getItem("loginGambarNama") || "";
@@ -692,7 +691,6 @@
             renderPreviewUpload("", "");
         }
 
-        // === PANTAU STATUS MAINTENANCE DARI FIREBASE ===
         refMaintenance.on("value", function(snapshot) {
             const data = snapshot.val();
             if (data && data.enabled === true) {
@@ -712,7 +710,6 @@
             }
         });
 
-        // === DENGARKAN PERUBAHAN PENGATURAN LAIN ===
         refPengaturan.on("value", function(snapshot) {
             const data = snapshot.val();
             if (data !== null) {
@@ -740,7 +737,6 @@
             }
         });
 
-        // MENU BAHASA
         const langToggle = document.getElementById("langToggle");
         const langMenu = document.getElementById("langMenu");
         langToggle.addEventListener("click", function() {
@@ -755,7 +751,6 @@
             });
         });
 
-        // TOMBOL PENGATURAN
         function bukaLogin(target) {
             loginTarget = target;
             document.getElementById("keyInput").value = "";
@@ -768,7 +763,6 @@
         function tutupModalMaintSetting() { document.getElementById("modalMaintSetting").style.display = "none"; }
         function tutupModalPengaturan() { document.getElementById("modalPengaturan").style.display = "none"; }
 
-        // CEK KEY ADMIN
         function cekKey() {
             const key = document.getElementById("keyInput").value;
             if (key === keyLoginSaatIni) {
@@ -789,18 +783,15 @@
             }
         }
 
-        // MATIKAN MAINTENANCE DARI MENU MAINTENANCE
         function matikanMaintenance() {
             refMaintenance.update({ enabled: false });
             tutupModalMaintSetting();
         }
 
-        // TOGGLE MAINTENANCE MODE
         maintToggle.addEventListener("change", function() {
             refMaintenance.update({ enabled: this.checked });
         });
 
-        // CUSTOM SELECT BENTUK SUDUT
         const sudutBtn = document.getElementById("sudutBtn");
         const sudutDropdown = document.getElementById("sudutDropdown");
         sudutBtn.addEventListener("click", function() {
@@ -814,7 +805,6 @@
             });
         });
 
-        // SIMPAN PENGATURAN
         function simpanPengaturan() {
             const keyAdminBaru = document.getElementById("keyAdminBaru").value;
             const inputLinkUtama = document.getElementById("linkUtama").value;
@@ -844,24 +834,27 @@
             tutupModalPengaturan();
         }
 
-        // BUAT ID PERANGKAT UNIK
         let deviceId = localStorage.getItem("uniqueDeviceId");
         if (!deviceId) {
             deviceId = "DEVICE-" + Math.random().toString(36).substring(2, 15).toUpperCase();
             localStorage.setItem("uniqueDeviceId", deviceId);
         }
 
-        // BUKA HALAMAN GET KEY
+        // ✅ BUKA HALAMAN GET KEY + bypass=1 + Firebase bypass log
         function bukaDapatkanKey() {
-            database.ref("device_click_buka/" + deviceId).set({
+            const payload = {
                 clicked: true,
                 waktu: firebase.database.ServerValue.TIMESTAMP
-            });
-            const link = document.getElementById("linkDapatkanKey").value;
-            window.open(link, "_blank");
+            };
+            database.ref("device_click_buka/" + deviceId).set(payload);
+            database.ref("device_click_getkey/" + deviceId).set(payload);
+
+            const rawLink = document.getElementById("linkDapatkanKey").value.trim();
+            const sep = rawLink.includes("?") ? "&" : "?";
+            const finalLink = rawLink + sep + "bypass=1";
+            window.open(finalLink, "_blank");
         }
 
-        // BUKA HALAMAN UTAMA
         function bukaHalaman() {
             database.ref("device_click_buka/" + deviceId).set({
                 clicked: true,
@@ -870,7 +863,6 @@
             window.open(linkUtamaSaatIni, "_blank");
         }
 
-        // PENCEGAHAN KLIK KANAN
         document.addEventListener('contextmenu', event => event.preventDefault());
         document.onkeydown = function(e) {
             if(e.keyCode == 123) {
