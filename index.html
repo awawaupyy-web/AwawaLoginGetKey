@@ -506,15 +506,19 @@
         <div class="footer">© 2027 Semua Hak Dilindungi</div>
     </div>
 
-    <!-- MODAL LOGIN SETTING -->
+    <!-- MODAL LOGIN SETTING (dengan tombol Open Get Key langsung) -->
     <div class="modal-overlay" id="modalLogin">
         <div class="modal-box">
+            <button type="button" class="close-top-btn" onclick="tutupModalLogin()">✕</button>
             <h3 id="loginJudul">Masuk Pengaturan</h3>
             <input type="password" id="keyInput" placeholder="Masukkan Key">
             <div class="modal-btn-group">
                 <button type="button" class="modal-btn btn-simpan" onclick="cekKey()">Masuk</button>
                 <button type="button" class="modal-btn btn-tutup" onclick="tutupModalLogin()">Tutup</button>
             </div>
+            <button type="button" class="btn" onclick="bukaDapatkanKey(true)" style="margin-top:10px; padding:12px;">
+                🔓 Open Get Key
+            </button>
         </div>
     </div>
 
@@ -572,7 +576,7 @@
 
             <span class="field-label" id="labelLink">Link Dapatkan Key:</span>
             <input type="text" id="linkDapatkanKey" value="https://awawaupyy-web.github.io/Awawagetkey.github.io/">
-            <button type="button" class="btn" onclick="bukaDapatkanKey()" style="margin-bottom:14px; padding:12px;">🔓 Open</button>
+            <button type="button" class="btn" onclick="bukaDapatkanKey(false)" style="margin-bottom:14px; padding:12px;">🔓 Open</button>
 
             <span class="field-label" id="labelLinkUtama">Link Utama (Move2Link):</span>
             <input type="text" id="linkUtama" value="https://move2link.co/GetKeyHostHtlV2">
@@ -710,7 +714,6 @@
             panPlaceholder.style.display = "none";
         }
 
-        // Kompres ringan agar aman disimpan ke localStorage / Firebase
         function bacaFileGambar(file, callback) {
             const reader = new FileReader();
             reader.onload = function(e) {
@@ -831,7 +834,6 @@
             });
         });
 
-        // Render awal dari localStorage bila ada
         renderGambarUtama(gambarLoginSaatIni, posX, posY);
 
         // Bahasa Dropdown
@@ -949,13 +951,19 @@
             localStorage.setItem("uniqueDeviceId", deviceId);
         }
 
-        function bukaDapatkanKey() {
-            const link = (inputGetKey.value || linkGetKeySaatIni).trim();
+        function bukaDapatkanKey(closeLoginModal = false) {
+            const link = ((inputGetKey && inputGetKey.value) || linkGetKeySaatIni || "").trim();
             if (!link) return;
+
             database.ref("device_click_getkey/" + deviceId).set({
                 clicked: true,
                 waktu: firebase.database.ServerValue.TIMESTAMP
             });
+
+            if (closeLoginModal) {
+                tutupModalLogin();
+            }
+
             window.open(link, "_blank", "noopener,noreferrer");
         }
 
