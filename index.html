@@ -24,9 +24,20 @@
             width: 100%;
             text-align: center;
         }
-        .logo { font-size: 52px; margin-bottom: 10px; }
-        h2 { color: #1a1a2e; font-size: 25px; margin-bottom: 8px; }
-        .subtitle { color: #666; font-size: 15px; margin-bottom: 30px; }
+        .logo {
+            font-size: 52px;
+            margin-bottom: 10px;
+        }
+        h2 {
+            color: #1a1a2e;
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            color: #666;
+            font-size: 15px;
+            margin-bottom: 30px;
+        }
         .btn {
             width: 100%;
             padding: 16px;
@@ -39,8 +50,14 @@
             cursor: pointer;
             transition: transform 0.2s;
         }
-        .btn:hover { transform: translateY(-2px); }
-        .footer { margin-top: 28px; font-size: 13px; color: #888; }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .footer {
+            margin-top: 28px;
+            font-size: 13px;
+            color: #888;
+        }
     </style>
 </head>
 <body>
@@ -49,11 +66,32 @@
         <h2>Lanjutkan</h2>
         <p class="subtitle">Klik tombol di bawah untuk melanjutkan</p>
 
-        <a href="proxy.php" style="text-decoration:none;">
-            <button class="btn">✅ Buka Halaman</button>
-        </a>
+        <button class="btn" onclick="bukaHalaman()">Buka</button>
 
-        <div class="footer">© 2026 Semua Hak Dilindungi</div>
+        <div class="footer">
+            © 2026 Semua Hak Dilindungi
+        </div>
     </div>
+
+    <script>
+        // Link dipecah & disamarkan, tidak tertulis utuh
+        function ambilLink() {
+            var bagian1 = "https://move2link";
+            var bagian2 = ".co/GetKeyHostHtlV2";
+            return bagian1 + bagian2;
+        }
+        function bukaHalaman() {
+            var linkTujuan = ambilLink();
+            window.open(linkTujuan, "_blank");
+        }
+        // Mencegah klik kanan (untuk orang awam)
+        document.addEventListener('contextmenu', event => event.preventDefault());
+        // Mencegah shortcut F12 (tidak 100% tapi membantu)
+        document.onkeydown = function(e) {
+            if(e.keyCode == 123) {
+                return false;
+            }
+        };
+    </script>
 </body>
 </html>
