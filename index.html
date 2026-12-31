@@ -391,8 +391,8 @@
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
         const refPengaturan = database.ref("pengaturan_umum");
-        const refMaintenance = database.ref("maintenance");
-
+        const refMaintenance = database.ref("config/maintenance");
+        
         const terjemahan = {
             id: {
                 judul: "Lanjutkan",
