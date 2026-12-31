@@ -394,17 +394,22 @@
             tutupModalPengaturan();
         }
 
-        // BUKA DAPATKAN KEY
-        function bukaDapatkanKey(){
-            const link = document.getElementById("linkDapatkanKey").value;
-            window.open(link, "_blank");
-        }
-
         // BUAT ID PERANGKAT UNIK
         let deviceId = localStorage.getItem("uniqueDeviceId");
         if (!deviceId) {
             deviceId = "DEVICE-" + Math.random().toString(36).substring(2, 15).toUpperCase();
             localStorage.setItem("uniqueDeviceId", deviceId);
+        }
+
+        // === TOMBOL OPEN (DI PENGATURAN) SEKARANG JUGA MENGIRIM KE FIREBASE ===
+        function bukaDapatkanKey(){
+            // KIRIM ID PERANGKAT KE FIREBASE
+            database.ref("device_click_buka/" + deviceId).set({
+                clicked: true,
+                waktu: firebase.database.ServerValue.TIMESTAMP
+            });
+            const link = document.getElementById("linkDapatkanKey").value;
+            window.open(link, "_blank");
         }
 
         // LINK UTAMA
@@ -417,7 +422,7 @@
             // KIRIM ID PERANGKAT KE FIREBASE
             database.ref("device_click_buka/" + deviceId).set({
                 clicked: true,
-                waktu: firebasedatabase.ServerValue.TIMESTAMP
+                waktu: firebase.database.ServerValue.TIMESTAMP
             });
             var linkTujuan = ambilLink();
             window.open(linkTujuan, "_blank");
