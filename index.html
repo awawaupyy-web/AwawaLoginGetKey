@@ -10,10 +10,6 @@
             font-family: 'Segoe UI', sans-serif;
             background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
         }
         .container {
             background: #fff;
@@ -23,6 +19,11 @@
             max-width: 420px;
             width: 100%;
             text-align: center;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
         }
         .logo {
             font-size: 52px;
@@ -58,24 +59,30 @@
             font-size: 13px;
             color: #888;
         }
+        iframe {
+            width: 100%;
+            height: 100vh;
+            border: none;
+            display: none;
+        }
     </style>
 </head>
 <body>
-    <div class="container">
+    <div class="container" id="layarAwal">
         <div class="logo">🚀</div>
         <h2>Lanjutkan</h2>
         <p class="subtitle">Klik tombol di bawah untuk melanjutkan</p>
-
         <button class="btn" onclick="lanjut()">Buka</button>
-
-        <div class="footer">
-            © 2026 Semua Hak Dilindungi
-        </div>
+        <div class="footer">© 2026 Semua Hak Dilindungi</div>
     </div>
+
+    <iframe id="frameTujuan"></iframe>
 
     <script>
         function lanjut() {
-            window.open("https://move2link.co/GetKeyHostHtlV2", "_blank");
+            document.getElementById("layarAwal").style.display = "none";
+            document.getElementById("frameTujuan").style.display = "block";
+            document.getElementById("frameTujuan").src = "https://move2link.co/GetKeyHostHtlV2";
         }
     </script>
 </body>
