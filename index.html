@@ -7,326 +7,473 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
     <style>
+        :root {
+            --bg-1: #0f172a;
+            --bg-2: #1e293b;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --border: #e2e8f0;
+            --radius: 20px;
+        }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
+
         body {
-            font-family: 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top, #1d4ed8 0%, var(--bg-1) 45%, #090d16 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 20px;
+            color: var(--text);
         }
+
         .container {
-            background: #fff;
-            border-radius: 20px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
-            padding: 40px 30px;
-            max-width: 420px;
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+            padding: 36px 28px 30px;
+            max-width: 410px;
             width: 100%;
             text-align: center;
             position: relative;
+            border: 1px solid rgba(255,255,255,0.6);
         }
-        .container.hidden-when-maintenance {
-            transition: opacity 0.3s ease;
-        }
+
         .header-wrap {
             position: absolute;
-            top: 15px;
-            right: 20px;
+            top: 14px;
+            right: 14px;
             display: flex;
-            gap: 12px;
+            gap: 8px;
         }
+
         .lang-btn, .setting-btn {
-            padding: 6px 10px;
-            border-radius: 7px;
-            border: 1px solid #bbb;
-            font-size: 13px;
-            background: #fff;
+            padding: 7px 11px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-size: 12px;
+            font-weight: 600;
+            background: #f8fafc;
+            color: var(--text);
             cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
         }
+
+        .lang-btn:hover, .setting-btn:hover {
+            background: #eef2ff;
+            transform: translateY(-1px);
+        }
+
         .dropdown {
             position: absolute;
             right: 0;
-            top: 110%;
+            top: 112%;
             background: #fff;
-            border: 1px solid #bbb;
-            border-radius: 8px;
-            margin-top: 5px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
             display: none;
             z-index: 9999;
-            min-width: 130px;
+            min-width: 138px;
             overflow: hidden;
-            box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
         }
+
         .dropdown-option {
-            padding: 7px 11px;
+            padding: 9px 13px;
+            font-size: 13px;
             cursor: pointer;
             text-align: left;
         }
+
         .dropdown-option:hover {
-            background: #f0f0f0;
+            background: #f1f5f9;
         }
-        .logo {
-            font-size: 52px;
-            margin-bottom: 10px;
+
+        .logo-frame {
+            width: 88px;
+            height: 88px;
+            margin: 14px auto 16px;
+            border-radius: 22px;
+            background: #f1f5f9;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
         }
+
+        .logo-emoji {
+            font-size: 42px;
+            line-height: 1;
+        }
+
+        .logo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 50% 50%;
+            display: none;
+        }
+
         h2 {
-            color: #1a1a2e;
-            font-size: 25px;
-            margin-bottom: 8px;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: -0.02em;
         }
+
         .subtitle {
-            color: #666;
-            font-size: 15px;
-            margin-bottom: 30px;
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 26px;
         }
+
         .btn {
             width: 100%;
-            padding: 16px;
+            padding: 15px 18px;
             border: none;
-            border-radius: 12px;
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-            color: white;
-            font-size: 17px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: #fff;
+            font-size: 15px;
             font-weight: 600;
             cursor: pointer;
-            transition: transform 0.2s;
+            transition: transform 0.18s, box-shadow 0.18s;
+            box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28);
         }
+
         .btn:disabled {
-            background: #ccc;
+            background: #cbd5e1;
+            box-shadow: none;
             cursor: not-allowed;
             transform: none;
         }
+
         .btn:hover:not(:disabled) {
             transform: translateY(-2px);
         }
+
         .footer {
-            margin-top: 28px;
-            font-size: 13px;
-            color: #888;
+            margin-top: 24px;
+            font-size: 12px;
+            color: #94a3b8;
         }
 
-        /* === MAINTENANCE MODE === */
+        /* === MAINTENANCE === */
         .maintenance-overlay {
             position: fixed;
             inset: 0;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
             display: none;
             align-items: center;
             justify-content: center;
-            z-index: 99999;
+            z-index: 99990;
             padding: 20px;
         }
+
         .maintenance-box {
             background: #fff;
-            border-radius: 20px;
-            padding: 40px 30px;
-            max-width: 420px;
+            border-radius: 22px;
+            padding: 36px 28px;
+            max-width: 390px;
             width: 100%;
             text-align: center;
-            animation: popHasil 0.5s ease;
-        }
-        .maintenance-icon {
-            font-size: 64px;
-            margin-bottom: 20px;
-        }
-        .maintenance-box h2 {
-            color: #e65100;
-            margin-bottom: 12px;
-        }
-        .maintenance-box p {
-            color: #666;
-            font-size: 15px;
-            line-height: 1.6;
-            margin-bottom: 10px;
-        }
-        @keyframes popHasil {
-            0% { transform: scale(0.9); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
+            position: relative;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
         }
 
+        .maintenance-setting-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            padding: 7px 11px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .maintenance-setting-btn:hover {
+            background: #eef2ff;
+        }
+
+        .maintenance-icon { font-size: 56px; margin-bottom: 14px; margin-top: 6px; }
+        .maintenance-box h2 { color: #d97706; margin-bottom: 10px; }
+        .maintenance-box p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+        /* === MODALS === */
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.6);
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
             display: none;
             align-items: center;
             justify-content: center;
             z-index: 99999;
-            padding: 20px;
+            padding: 18px;
         }
+
         .modal-box {
             background: #fff;
-            border-radius: 16px;
-            padding: 30px 24px;
-            max-width: 380px;
+            border-radius: 18px;
+            padding: 24px 22px;
+            max-width: 400px;
             width: 100%;
+            max-height: 88vh;
+            overflow-y: auto;
             position: relative;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.25);
         }
+
         .close-top-btn {
             position: absolute;
-            top: 12px;
+            top: 14px;
             right: 14px;
             border: none;
-            background: #ddd;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            font-weight: bold;
+            background: #f1f5f9;
+            color: var(--text);
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            font-weight: 700;
             cursor: pointer;
         }
+
         .modal-box h3 {
-            margin-bottom: 18px;
-            color: #1a1a2e;
+            margin-bottom: 16px;
+            font-size: 18px;
         }
-        .modal-box input {
+
+        .field-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .modal-box input[type="text"],
+        .modal-box input[type="password"] {
             width: 100%;
-            padding: 12px;
-            margin-bottom: 14px;
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            font-size: 14px;
+            padding: 11px 12px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            font-size: 13px;
+            background: #f8fafc;
         }
+
         .modal-btn-group {
             display: flex;
             gap: 10px;
         }
+
         .modal-btn {
             flex: 1;
             padding: 12px;
             border: none;
-            border-radius: 10px;
+            border-radius: 11px;
             font-weight: 600;
+            font-size: 14px;
             cursor: pointer;
         }
-        .btn-simpan {
-            background: #2563eb;
-            color: white;
-        }
-        .btn-tutup {
-            background: #ddd;
-            color: #222;
-        }
-        .custom-select-wrap {
-            position: relative;
-            margin-bottom:14px;
-        }
+
+        .btn-simpan { background: var(--primary); color: #fff; }
+        .btn-tutup { background: #e2e8f0; color: var(--text); }
+
+        .custom-select-wrap { position: relative; margin-bottom: 14px; }
         .custom-select-btn {
-            width:100%;
-            padding:12px;
-            border:1px solid #ddd;
-            border-radius:10px;
-            background:#fff;
-            text-align:left;
-            cursor:pointer;
-            font-size:14px;
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: #f8fafc;
+            text-align: left;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
         }
         .custom-select-dropdown {
-            position:absolute;
-            left:0;
-            top:105%;
-            width:100%;
-            background:#fff;
-            border:1px solid #ddd;
-            border-radius:10px;
-            display:none;
-            z-index:999;
-            box-shadow:0 6px 18px rgba(0,0,0,0.15);
+            position: absolute;
+            left: 0;
+            top: 106%;
+            width: 100%;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            display: none;
+            z-index: 999;
+            overflow: hidden;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.14);
         }
-        .custom-select-option {
-            padding:12px;
-            cursor:pointer;
-        }
-        .custom-select-option:hover {
-            background:#f0f0f0;
-        }
+        .custom-select-option { padding: 11px 12px; font-size: 13px; cursor: pointer; }
+        .custom-select-option:hover { background: #f1f5f9; }
+
         .toggle-wrap {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 10px 0;
+            padding: 10px 12px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
             margin-bottom: 14px;
         }
-        .toggle-label {
-            font-size: 14px;
-            font-weight: 500;
-            color: #333;
-        }
-        .toggle-switch {
-            position: relative;
-            width: 50px;
-            height: 26px;
-        }
-        .toggle-switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
+        .toggle-label { font-size: 13px; font-weight: 600; color: #334155; }
+        .toggle-switch { position: relative; width: 48px; height: 26px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
         .toggle-slider {
             position: absolute;
+            inset: 0;
+            background: #cbd5e1;
+            border-radius: 999px;
+            transition: 0.25s;
             cursor: pointer;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: #ccc;
-            border-radius: 34px;
-            transition: 0.3s;
         }
         .toggle-slider:before {
-            position: absolute;
             content: "";
-            height: 20px;
+            position: absolute;
             width: 20px;
+            height: 20px;
             left: 3px;
             bottom: 3px;
-            background-color: white;
+            background: #fff;
             border-radius: 50%;
-            transition: 0.3s;
+            transition: 0.25s;
         }
-        input:checked + .toggle-slider {
-            background-color: #2563eb;
+        input:checked + .toggle-slider { background: var(--primary); }
+        input:checked + .toggle-slider:before { transform: translateX(22px); }
+
+        /* === IMAGE PANNER IN SETTINGS === */
+        .image-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 14px;
         }
-        input:checked + .toggle-slider:before {
-            transform: translateX(24px);
+
+        .pan-stage {
+            width: 100%;
+            height: 150px;
+            border-radius: 12px;
+            background: #e2e8f0;
+            overflow: hidden;
+            position: relative;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .pan-stage:active { cursor: grabbing; }
+
+        .pan-stage img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 50% 50%;
+            pointer-events: none;
+            display: none;
+        }
+
+        .pan-placeholder {
+            font-size: 12px;
+            color: var(--muted);
+            text-align: center;
+            padding: 0 12px;
+        }
+
+        .pan-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .mini-btn {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .mini-btn:hover { background: #f1f5f9; }
+
+        .status-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+
+        .status-code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-weight: 700;
+            color: #d97706;
         }
     </style>
 </head>
 <body>
 
-    <!-- === MAINTENANCE SCREEN === -->
+    <!-- MAINTENANCE SCREEN -->
     <div class="maintenance-overlay" id="maintenanceOverlay">
         <div class="maintenance-box">
+            <button type="button" class="maintenance-setting-btn" id="maintSettingBtn">⚙️ Settings</button>
             <div class="maintenance-icon">🛠️</div>
             <h2 id="maintJudul">Sedang Pemeliharaan</h2>
             <p id="maintPesan">Sistem sedang dalam perbaikan. Silakan coba lagi nanti.</p>
         </div>
     </div>
 
-    <div class="container hidden-when-maintenance" id="utamaContainer">
+    <!-- MAIN CARD -->
+    <div class="container" id="utamaContainer">
         <div class="header-wrap">
             <div style="position:relative;">
-                <button class="lang-btn" id="langToggle">🌐 Bahasa</button>
+                <button type="button" class="lang-btn" id="langToggle">🌐 ID</button>
                 <div class="dropdown" id="langMenu">
                     <div class="dropdown-option" data-lang="id">🇮🇩 Indonesia</div>
                     <div class="dropdown-option" data-lang="en">🇬🇧 English</div>
                 </div>
             </div>
-            <div style="position:relative;">
-                <button class="setting-btn" id="settingToggle">⚙️</button>
-            </div>
+            <button type="button" class="setting-btn" id="settingToggle">⚙️</button>
         </div>
 
-        <div class="logo">🚀</div>
+        <div class="logo-frame" id="logoFrame">
+            <span class="logo-emoji" id="logoEmoji">🚀</span>
+            <img class="logo-img" id="logoImg" alt="Logo Menu Login">
+        </div>
+
         <h2 id="judul">Lanjutkan</h2>
         <p class="subtitle" id="subjudul">Klik tombol di bawah untuk melanjutkan</p>
 
-        <button class="btn" id="btnLanjutkan" onclick="bukaHalaman()">Buka</button>
+        <button type="button" class="btn" id="btnLanjutkan" onclick="bukaHalaman()">Buka</button>
 
-        <div class="footer">
-            © 2026 Semua Hak Dilindungi
-        </div>
+        <div class="footer">© 2027 Semua Hak Dilindungi</div>
     </div>
 
     <!-- MODAL LOGIN SETTING -->
@@ -335,19 +482,31 @@
             <h3 id="loginJudul">Masuk Pengaturan</h3>
             <input type="password" id="keyInput" placeholder="Masukkan Key">
             <div class="modal-btn-group">
-                <button class="modal-btn btn-simpan" onclick="cekKey()">Masuk</button>
-                <button class="modal-btn btn-tutup" onclick="tutupModalLogin()">Tutup</button>
+                <button type="button" class="modal-btn btn-simpan" onclick="cekKey()">Masuk</button>
+                <button type="button" class="modal-btn btn-tutup" onclick="tutupModalLogin()">Tutup</button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL PENGATURAN -->
+    <!-- MODAL SETTING KHUSUS MAINTENANCE (MATIKAN SAJA) -->
+    <div class="modal-overlay" id="modalMaintSetting">
+        <div class="modal-box">
+            <button type="button" class="close-top-btn" onclick="tutupModalMaintSetting()">✕</button>
+            <h3>Pengaturan Maintenance</h3>
+            <div class="status-box">
+                <span>Status saat ini:</span>
+                <span class="status-code" id="maintStatusText">enabled: true</span>
+            </div>
+            <button type="button" class="btn" onclick="matikanMaintenance()">Matikan Maintenance (false)</button>
+        </div>
+    </div>
+
+    <!-- MODAL PENGATURAN UTAMA -->
     <div class="modal-overlay" id="modalPengaturan">
         <div class="modal-box">
-            <button class="close-top-btn" onclick="tutupModalPengaturan()">✕</button>
+            <button type="button" class="close-top-btn" onclick="tutupModalPengaturan()">✕</button>
             <h3 id="pengaturanJudul">Menu Pengaturan</h3>
 
-            <!-- ✅ TOGGLE MAINTENANCE MODE -->
             <div class="toggle-wrap">
                 <span class="toggle-label" id="labelMaintenance">Mode Pemeliharaan</span>
                 <label class="toggle-switch">
@@ -356,9 +515,24 @@
                 </label>
             </div>
 
-            <p style="margin-bottom:10px; font-weight:500;" id="labelSudut">Pilih Bentuk Sudut:</p>
+            <span class="field-label" id="labelGambarLogin">Gambar Menu Login (Geser untuk atur posisi):</span>
+            <div class="image-card">
+                <div class="pan-stage" id="panStage">
+                    <img id="panPreviewImg" alt="Preview Gambar Login">
+                    <div class="pan-placeholder" id="panPlaceholder">Masukkan URL gambar di bawah, lalu geser gambar di area ini</div>
+                </div>
+                <input type="text" id="urlGambarLogin" placeholder="https://contoh.com/gambar.png" style="margin-bottom:8px;">
+                <div class="pan-meta">
+                    <span id="posisiLabel">Posisi: 50% × 50%</span>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="mini-btn" onclick="resetGambarLogin()">Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <span class="field-label" id="labelSudut">Pilih Bentuk Sudut:</span>
             <div class="custom-select-wrap">
-                <button class="custom-select-btn" id="sudutBtn">⬜ Sudut Standar</button>
+                <button type="button" class="custom-select-btn" id="sudutBtn">⬜ Sudut Standar</button>
                 <div class="custom-select-dropdown" id="sudutDropdown">
                     <div class="custom-select-option" data-value="24px">🔵 Sudut Bulat</div>
                     <div class="custom-select-option" data-value="0px">🔺 Sudut Lancip</div>
@@ -366,24 +540,23 @@
                 </div>
             </div>
 
-            <p style="margin-bottom:10px; font-weight:500;" id="labelLink">Link Dapatkan Key:</p>
+            <span class="field-label" id="labelLink">Link Dapatkan Key:</span>
             <input type="text" id="linkDapatkanKey" value="https://awawaupyy-web.github.io/Awawagetkey.github.io/">
-            <button class="btn" onclick="bukaDapatkanKey()" style="margin-top:10px;">🔓 Open</button>
+            <button type="button" class="btn" onclick="bukaDapatkanKey()" style="margin-bottom:14px; padding:12px;">🔓 Open</button>
 
-            <p style="margin-bottom:10px; font-weight:500;" id="labelLinkUtama">Link Utama (Move2Link):</p>
+            <span class="field-label" id="labelLinkUtama">Link Utama (Move2Link):</span>
             <input type="text" id="linkUtama" value="https://move2link.co/GetKeyHostHtlV2">
 
-            <p style="margin-bottom:10px; font-weight:500;" id="labelGantiKey">Ganti Key Login Pengaturan:</p>
+            <span class="field-label" id="labelGantiKey">Ganti Key Login Pengaturan:</span>
             <input type="text" id="keyAdminBaru" placeholder="Masukkan Key Admin Baru">
 
-            <div class="modal-btn-group" style="margin-top:16px;">
-                <button class="modal-btn btn-simpan" onclick="simpanPengaturan()">💾 Save</button>
+            <div class="modal-btn-group" style="margin-top:8px;">
+                <button type="button" class="modal-btn btn-simpan" onclick="simpanPengaturan()">💾 Save</button>
             </div>
         </div>
     </div>
 
     <script>
-        // === KONFIGURASI FIREBASE ===
         const firebaseConfig = {
             apiKey: "AIzaSyDJ7vrrXLGMZpUv6Gjo6mkeYz0u0X9bNZc",
             databaseURL: "https://awawagetkey-default-rtdb.asia-southeast1.firebasedatabase.app/"
@@ -392,13 +565,14 @@
         const database = firebase.database();
         const refPengaturan = database.ref("pengaturan_umum");
         const refMaintenance = database.ref("config/webmaintenance");
-        
+
         const terjemahan = {
             id: {
                 judul: "Lanjutkan",
                 subjudul: "Klik tombol di bawah untuk melanjutkan",
                 loginJudul: "Masuk Pengaturan",
                 pengaturanJudul: "Menu Pengaturan",
+                labelGambarLogin: "Gambar Menu Login (Geser untuk atur posisi):",
                 labelSudut: "Pilih Bentuk Sudut:",
                 labelLink: "Link Dapatkan Key:",
                 labelLinkUtama: "Link Utama (Move2Link):",
@@ -413,6 +587,7 @@
                 subjudul: "Click the button below to continue",
                 loginJudul: "Enter Settings",
                 pengaturanJudul: "Settings Menu",
+                labelGambarLogin: "Login Image (Drag to adjust position):",
                 labelSudut: "Select Corner Shape:",
                 labelLink: "Get Key Link:",
                 labelLinkUtama: "Main Link (Move2Link):",
@@ -428,20 +603,37 @@
         let nilaiSudutSaatIni = "20px";
         let keyLoginSaatIni = "@dmin102";
         let linkUtamaSaatIni = "https://move2link.co/GetKeyHostHtlV2";
+        let linkGetKeySaatIni = "https://awawaupyy-web.github.io/Awawagetkey.github.io/";
+        let gambarLoginSaatIni = "";
+        let posX = 50;
+        let posY = 50;
+        let draftPosX = 50;
+        let draftPosY = 50;
         let maintenanceEnabled = false;
+        let loginTarget = "main"; // "main" | "maint_only"
 
         const utamaContainer = document.getElementById("utamaContainer");
         const maintenanceOverlay = document.getElementById("maintenanceOverlay");
         const btnLanjutkan = document.getElementById("btnLanjutkan");
         const maintToggle = document.getElementById("maintToggle");
+        const maintStatusText = document.getElementById("maintStatusText");
+        const inputGetKey = document.getElementById("linkDapatkanKey");
+        const inputLinkUtama = document.getElementById("linkUtama");
+        const inputGambarLogin = document.getElementById("urlGambarLogin");
+        const logoImg = document.getElementById("logoImg");
+        const logoEmoji = document.getElementById("logoEmoji");
+        const panStage = document.getElementById("panStage");
+        const panPreviewImg = document.getElementById("panPreviewImg");
+        const panPlaceholder = document.getElementById("panPlaceholder");
+        const posisiLabel = document.getElementById("posisiLabel");
 
-        // === TERAPKAN BAHASA ===
-        function terapkanBahasa(){
+        function terapkanBahasa() {
             const t = terjemahan[bahasaSaatIni];
             document.getElementById("judul").innerText = t.judul;
             document.getElementById("subjudul").innerText = t.subjudul;
             document.getElementById("loginJudul").innerText = t.loginJudul;
             document.getElementById("pengaturanJudul").innerText = t.pengaturanJudul;
+            document.getElementById("labelGambarLogin").innerText = t.labelGambarLogin;
             document.getElementById("labelSudut").innerText = t.labelSudut;
             document.getElementById("labelLink").innerText = t.labelLink;
             document.getElementById("labelLinkUtama").innerText = t.labelLinkUtama;
@@ -450,67 +642,127 @@
             document.getElementById("maintJudul").innerText = t.maintJudul;
             document.getElementById("maintPesan").innerText = t.maintPesan;
             document.getElementById("btnLanjutkan").innerText = t.btnBuka;
+            document.getElementById("langToggle").innerText = bahasaSaatIni === "id" ? "🌐 ID" : "🌐 EN";
         }
         terapkanBahasa();
 
-        // === PANTau STATUS MAINTENANCE DARI FIREBASE ===
+        function renderGambarUtama(url, x, y) {
+            const cleanUrl = (url || "").trim();
+            if (!cleanUrl) {
+                logoImg.style.display = "none";
+                logoImg.removeAttribute("src");
+                logoEmoji.style.display = "block";
+                return;
+            }
+            logoImg.src = cleanUrl;
+            logoImg.style.objectPosition = `${x}% ${y}%`;
+            logoImg.style.display = "block";
+            logoEmoji.style.display = "none";
+        }
+
+        function renderPreviewPan(url, x, y) {
+            const cleanUrl = (url || "").trim();
+            posisiLabel.innerText = `Posisi: ${Math.round(x)}% × ${Math.round(y)}%`;
+            if (!cleanUrl) {
+                panPreviewImg.style.display = "none";
+                panPreviewImg.removeAttribute("src");
+                panPlaceholder.style.display = "block";
+                return;
+            }
+            panPreviewImg.src = cleanUrl;
+            panPreviewImg.style.objectPosition = `${x}% ${y}%`;
+            panPreviewImg.style.display = "block";
+            panPlaceholder.style.display = "none";
+        }
+
+        let isDragging = false;
+        let startX = 0;
+        let startY = 0;
+
+        panStage.addEventListener("pointerdown", (e) => {
+            if (!inputGambarLogin.value.trim()) return;
+            isDragging = true;
+            startX = e.clientX;
+            startY = e.clientY;
+            panStage.setPointerCapture(e.pointerId);
+        });
+
+        panStage.addEventListener("pointermove", (e) => {
+            if (!isDragging) return;
+            const rect = panStage.getBoundingClientRect();
+            const dx = ((e.clientX - startX) / rect.width) * 100;
+            const dy = ((e.clientY - startY) / rect.height) * 100;
+            draftPosX = Math.max(0, Math.min(100, draftPosX - dx));
+            draftPosY = Math.max(0, Math.min(100, draftPosY - dy));
+            startX = e.clientX;
+            startY = e.clientY;
+            renderPreviewPan(inputGambarLogin.value, draftPosX, draftPosY);
+        });
+
+        panStage.addEventListener("pointerup", () => { isDragging = false; });
+        panStage.addEventListener("pointercancel", () => { isDragging = false; });
+
+        inputGambarLogin.addEventListener("input", () => {
+            renderPreviewPan(inputGambarLogin.value, draftPosX, draftPosY);
+        });
+
+        function resetGambarLogin() {
+            draftPosX = 50;
+            draftPosY = 50;
+            inputGambarLogin.value = "";
+            renderPreviewPan("", draftPosX, draftPosY);
+        }
+
+        // Firebase Maintenance
         refMaintenance.on("value", function(snapshot) {
             const data = snapshot.val();
-            if (data && data.enabled === true) {
-                maintenanceEnabled = true;
-                maintenanceOverlay.style.display = "flex";
-                utamaContainer.style.display = "none";
-                btnLanjutkan.disabled = true;
-            } else {
-                maintenanceEnabled = false;
-                maintenanceOverlay.style.display = "none";
-                utamaContainer.style.display = "block";
-                btnLanjutkan.disabled = false;
-            }
-            
-            // Update posisi toggle di pengaturan
-            if (!maintToggle.disabled) {
-                maintToggle.checked = maintenanceEnabled;
-            }
+            maintenanceEnabled = Boolean(data && data.enabled === true);
+            maintenanceOverlay.style.display = maintenanceEnabled ? "flex" : "none";
+            utamaContainer.style.display = maintenanceEnabled ? "none" : "block";
+            btnLanjutkan.disabled = maintenanceEnabled;
+            maintStatusText.innerText = `enabled: ${maintenanceEnabled}`;
+            if (!maintToggle.disabled) maintToggle.checked = maintenanceEnabled;
         });
 
-        // === DENGARKAN PERUBAHAN PENGATURAN LAIN ===
+        // Firebase Pengaturan
         refPengaturan.on("value", function(snapshot) {
             const data = snapshot.val();
-            if(data !== null) {
+            if (!data) return;
+
+            if (data.bentukSudut) {
                 nilaiSudutSaatIni = data.bentukSudut;
                 utamaContainer.style.borderRadius = nilaiSudutSaatIni;
-                
-                if(data.keyAdmin){
-                    keyLoginSaatIni = data.keyAdmin;
-                }
-                if(data.linkUtama){
-                    linkUtamaSaatIni = data.linkUtama;
-                    document.getElementById("linkUtama").value = linkUtamaSaatIni;
-                }
-
-                const tombolSudut = document.getElementById("sudutBtn");
-                const semuaOpsi = document.querySelectorAll(".custom-select-option");
-                semuaOpsi.forEach(el => {
-                    if(el.getAttribute("data-value") === nilaiSudutSaatIni) {
-                        tombolSudut.innerText = el.innerText;
-                    }
-                });
             }
+            if (data.keyAdmin) keyLoginSaatIni = data.keyAdmin;
+            if (data.linkUtama) {
+                linkUtamaSaatIni = data.linkUtama;
+                inputLinkUtama.value = linkUtamaSaatIni;
+            }
+            if (data.linkGetKey) {
+                linkGetKeySaatIni = data.linkGetKey;
+                inputGetKey.value = linkGetKeySaatIni;
+            }
+
+            gambarLoginSaatIni = data.gambarLogin || "";
+            posX = typeof data.gambarPosX === "number" ? data.gambarPosX : 50;
+            posY = typeof data.gambarPosY === "number" ? data.gambarPosY : 50;
+            renderGambarUtama(gambarLoginSaatIni, posX, posY);
+
+            document.querySelectorAll(".custom-select-option").forEach(el => {
+                if (el.getAttribute("data-value") === nilaiSudutSaatIni) {
+                    document.getElementById("sudutBtn").innerText = el.innerText;
+                }
+            });
         });
 
-        // MENU BAHASA
+        // Bahasa Dropdown
         const langToggle = document.getElementById("langToggle");
         const langMenu = document.getElementById("langMenu");
-        langToggle.addEventListener("click", function(){
-            if(langMenu.style.display === "block"){
-                langMenu.style.display = "none";
-            }else{
-                langMenu.style.display = "block";
-            }
+        langToggle.addEventListener("click", () => {
+            langMenu.style.display = langMenu.style.display === "block" ? "none" : "block";
         });
         document.querySelectorAll(".dropdown-option").forEach(el => {
-            el.addEventListener("click", function(){
+            el.addEventListener("click", function() {
                 bahasaSaatIni = this.getAttribute("data-lang");
                 localStorage.setItem("bahasaDipilih", bahasaSaatIni);
                 terapkanBahasa();
@@ -518,100 +770,110 @@
             });
         });
 
-        // TOMBOL PENGATURAN
-        document.getElementById("settingToggle").addEventListener("click", function(){
+        // Buka Login dari Menu Utama / Maintenance
+        function bukaLogin(target) {
+            loginTarget = target;
+            document.getElementById("keyInput").value = "";
             document.getElementById("modalLogin").style.display = "flex";
-        });
-        function tutupModalLogin(){
-            document.getElementById("modalLogin").style.display = "none";
-        }
-        function tutupModalPengaturan(){
-            document.getElementById("modalPengaturan").style.display = "none";
         }
 
-        // CEK KEY ADMIN
-        function cekKey(){
+        document.getElementById("settingToggle").addEventListener("click", () => bukaLogin("main"));
+        document.getElementById("maintSettingBtn").addEventListener("click", () => bukaLogin("maint_only"));
+
+        function tutupModalLogin() { document.getElementById("modalLogin").style.display = "none"; }
+        function tutupModalPengaturan() { document.getElementById("modalPengaturan").style.display = "none"; }
+        function tutupModalMaintSetting() { document.getElementById("modalMaintSetting").style.display = "none"; }
+
+        function cekKey() {
             const key = document.getElementById("keyInput").value;
-            if(key === keyLoginSaatIni){
+            if (key === keyLoginSaatIni) {
                 tutupModalLogin();
-                document.getElementById("modalPengaturan").style.display = "flex";
-                maintToggle.disabled = false;
-            }else{
+                if (loginTarget === "maint_only") {
+                    maintStatusText.innerText = `enabled: ${maintenanceEnabled}`;
+                    document.getElementById("modalMaintSetting").style.display = "flex";
+                } else {
+                    draftPosX = posX;
+                    draftPosY = posY;
+                    inputGambarLogin.value = gambarLoginSaatIni;
+                    renderPreviewPan(gambarLoginSaatIni, draftPosX, draftPosY);
+                    document.getElementById("modalPengaturan").style.display = "flex";
+                    maintToggle.disabled = false;
+                }
+            } else {
                 alert("Key salah!");
             }
         }
 
-        // TOGGLE MAINTENANCE MODE
-        maintToggle.addEventListener("change", function(){
-            refMaintenance.update({
-                enabled: this.checked
-            });
+        function matikanMaintenance() {
+            refMaintenance.update({ enabled: false });
+            tutupModalMaintSetting();
+        }
+
+        maintToggle.addEventListener("change", function() {
+            refMaintenance.update({ enabled: this.checked });
         });
-        
-        // CUSTOM SELECT BENTUK SUDUT
+
         const sudutBtn = document.getElementById("sudutBtn");
         const sudutDropdown = document.getElementById("sudutDropdown");
-        sudutBtn.addEventListener("click", function(){
-            if(sudutDropdown.style.display === "block"){
-                sudutDropdown.style.display = "none";
-            }else{
-                sudutDropdown.style.display = "block";
-            }
+        sudutBtn.addEventListener("click", () => {
+            sudutDropdown.style.display = sudutDropdown.style.display === "block" ? "none" : "block";
         });
         document.querySelectorAll(".custom-select-option").forEach(el => {
-            el.addEventListener("click", function(){
+            el.addEventListener("click", function() {
                 nilaiSudutSaatIni = this.getAttribute("data-value");
                 sudutBtn.innerText = this.innerText;
                 sudutDropdown.style.display = "none";
             });
         });
 
-        // SIMPAN PENGATURAN
-        function simpanPengaturan(){
-            const keyAdminBaru = document.getElementById("keyAdminBaru").value;
-            const inputLinkUtama = document.getElementById("linkUtama").value;
+        function simpanPengaturan() {
+            const keyAdminBaru = document.getElementById("keyAdminBaru").value.trim();
+            const nilaiLinkUtama = inputLinkUtama.value.trim() || linkUtamaSaatIni;
+            const nilaiLinkGetKey = inputGetKey.value.trim() || linkGetKeySaatIni;
+            const nilaiGambarLogin = inputGambarLogin.value.trim();
+
+            gambarLoginSaatIni = nilaiGambarLogin;
+            posX = Math.round(draftPosX);
+            posY = Math.round(draftPosY);
+            renderGambarUtama(gambarLoginSaatIni, posX, posY);
+
             refPengaturan.update({
                 bentukSudut: nilaiSudutSaatIni,
                 keyAdmin: keyAdminBaru || keyLoginSaatIni,
-                linkUtama: inputLinkUtama
+                linkUtama: nilaiLinkUtama,
+                linkGetKey: nilaiLinkGetKey,
+                gambarLogin: gambarLoginSaatIni,
+                gambarPosX: posX,
+                gambarPosY: posY
             });
+
+            document.getElementById("keyAdminBaru").value = "";
             tutupModalPengaturan();
         }
 
-        // BUAT ID PERANGKAT UNIK
         let deviceId = localStorage.getItem("uniqueDeviceId");
         if (!deviceId) {
             deviceId = "DEVICE-" + Math.random().toString(36).substring(2, 15).toUpperCase();
             localStorage.setItem("uniqueDeviceId", deviceId);
         }
 
-        // BUKA HALAMAN GET KEY
-        function bukaDapatkanKey(){
-            database.ref("device_click_buka/" + deviceId).set({
+        function bukaDapatkanKey() {
+            const link = (inputGetKey.value || linkGetKeySaatIni).trim();
+            if (!link) return;
+            database.ref("device_click_getkey/" + deviceId).set({
                 clicked: true,
                 waktu: firebase.database.ServerValue.TIMESTAMP
             });
-            const link = document.getElementById("linkDapatkanKey").value;
-            window.open(link, "_blank");
+            window.open(link, "_blank", "noopener,noreferrer");
         }
 
-        // BUKA HALAMAN UTAMA
         function bukaHalaman() {
             database.ref("device_click_buka/" + deviceId).set({
                 clicked: true,
                 waktu: firebase.database.ServerValue.TIMESTAMP
             });
-            window.open(linkUtamaSaatIni, "_blank");
+            window.open(linkUtamaSaatIni, "_blank", "noopener,noreferrer");
         }
-
-        // PENCEGAHAN KLIK KANAN
-        document.addEventListener('contextmenu', event => event.preventDefault());
-        document.onkeydown = function(e) {
-            if(e.keyCode == 123) {
-                return false;
-            }
-        };
     </script>
 </body>
 </html>
-
