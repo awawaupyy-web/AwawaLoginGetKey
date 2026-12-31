@@ -506,7 +506,7 @@
         <div class="footer">© 2027 Semua Hak Dilindungi</div>
     </div>
 
-    <!-- MODAL LOGIN SETTING (dengan tombol Open Get Key langsung) -->
+    <!-- MODAL LOGIN KEY -->
     <div class="modal-overlay" id="modalLogin">
         <div class="modal-box">
             <button type="button" class="close-top-btn" onclick="tutupModalLogin()">✕</button>
@@ -516,9 +516,17 @@
                 <button type="button" class="modal-btn btn-simpan" onclick="cekKey()">Masuk</button>
                 <button type="button" class="modal-btn btn-tutup" onclick="tutupModalLogin()">Tutup</button>
             </div>
-            <button type="button" class="btn" onclick="bukaDapatkanKey(true)" style="margin-top:10px; padding:12px;">
-                🔓 Open Get Key
-            </button>
+        </div>
+    </div>
+
+    <!-- MENU GET KEY SETELAH MEMASUKKAN KEY -->
+    <div class="modal-overlay" id="modalGetKeyMenu">
+        <div class="modal-box">
+            <button type="button" class="close-top-btn" onclick="tutupModalGetKeyMenu()">✕</button>
+            <h3>Menu Get Key</h3>
+            <p class="subtitle" style="margin-bottom:16px;">Key terverifikasi. Klik tombol di bawah untuk membuka Get Key.</p>
+            <button type="button" class="btn" onclick="bukaDapatkanKey(true)" style="margin-bottom:10px;">🔓 Open Get Key</button>
+            <button type="button" class="modal-btn btn-tutup" style="width:100%;" onclick="tutupModalGetKeyMenu()">Tutup</button>
         </div>
     </div>
 
@@ -647,7 +655,7 @@
         let draftPosX = 50;
         let draftPosY = 50;
         let maintenanceEnabled = false;
-        let loginTarget = "main";
+        let loginTarget = "main"; // "main" | "maint_only" | "getkey"
 
         const utamaContainer = document.getElementById("utamaContainer");
         const maintenanceOverlay = document.getElementById("maintenanceOverlay");
@@ -789,7 +797,6 @@
             renderPreviewPan("", "", draftPosX, draftPosY);
         }
 
-        // Firebase Maintenance
         refMaintenance.on("value", function(snapshot) {
             const data = snapshot.val();
             maintenanceEnabled = Boolean(data && data.enabled === true);
@@ -800,7 +807,6 @@
             if (!maintToggle.disabled) maintToggle.checked = maintenanceEnabled;
         });
 
-        // Firebase Pengaturan
         refPengaturan.on("value", function(snapshot) {
             const data = snapshot.val();
             if (!data) return;
@@ -836,7 +842,6 @@
 
         renderGambarUtama(gambarLoginSaatIni, posX, posY);
 
-        // Bahasa Dropdown
         const langToggle = document.getElementById("langToggle");
         const langMenu = document.getElementById("langMenu");
         langToggle.addEventListener("click", () => {
@@ -857,10 +862,11 @@
             document.getElementById("modalLogin").style.display = "flex";
         }
 
-        document.getElementById("settingToggle").addEventListener("click", () => bukaLogin("main"));
+        document.getElementById("settingToggle").addEventListener("click", () => bukaLogin("getkey"));
         document.getElementById("maintSettingBtn").addEventListener("click", () => bukaLogin("maint_only"));
 
         function tutupModalLogin() { document.getElementById("modalLogin").style.display = "none"; }
+        function tutupModalGetKeyMenu() { document.getElementById("modalGetKeyMenu").style.display = "none"; }
         function tutupModalPengaturan() { document.getElementById("modalPengaturan").style.display = "none"; }
         function tutupModalMaintSetting() { document.getElementById("modalMaintSetting").style.display = "none"; }
 
@@ -871,6 +877,8 @@
                 if (loginTarget === "maint_only") {
                     maintStatusText.innerText = `enabled: ${maintenanceEnabled}`;
                     document.getElementById("modalMaintSetting").style.display = "flex";
+                } else if (loginTarget === "getkey") {
+                    document.getElementById("modalGetKeyMenu").style.display = "flex";
                 } else {
                     draftPosX = posX;
                     draftPosY = posY;
@@ -951,7 +959,7 @@
             localStorage.setItem("uniqueDeviceId", deviceId);
         }
 
-        function bukaDapatkanKey(closeLoginModal = false) {
+        function bukaDapatkanKey(closeMenu = false) {
             const link = ((inputGetKey && inputGetKey.value) || linkGetKeySaatIni || "").trim();
             if (!link) return;
 
@@ -960,8 +968,8 @@
                 waktu: firebase.database.ServerValue.TIMESTAMP
             });
 
-            if (closeLoginModal) {
-                tutupModalLogin();
+            if (closeMenu) {
+                tutupModalGetKeyMenu();
             }
 
             window.open(link, "_blank", "noopener,noreferrer");
