@@ -297,11 +297,28 @@
                 labelGantiKey: "Change Settings Login Key:"
             }
         };
-        let bahasaSaatIni = "id";
+
+        // ✅ BAHASA DISIMPAN DI LOCALSTORAGE (PER DEVICE / SETIAP ORANG)
+        let bahasaSaatIni = localStorage.getItem("bahasaDipilih") || "id";
+
         let nilaiSudutSaatIni = "20px";
         let keyLoginSaatIni = "admin120";
         let linkUtamaSaatIni = "https://move2link.co/GetKeyHostHtlV2";
         const utamaContainer = document.getElementById("utamaContainer");
+
+        // === TERAPKAN BAHASA SAAT HALAMAN DIBUKA ===
+        function terapkanBahasa(){
+            const t = terjemahan[bahasaSaatIni];
+            document.getElementById("judul").innerText = t.judul;
+            document.getElementById("subjudul").innerText = t.subjudul;
+            document.getElementById("loginJudul").innerText = t.loginJudul;
+            document.getElementById("pengaturanJudul").innerText = t.pengaturanJudul;
+            document.getElementById("labelSudut").innerText = t.labelSudut;
+            document.getElementById("labelLink").innerText = t.labelLink;
+            document.getElementById("labelLinkUtama").innerText = t.labelLinkUtama;
+            document.getElementById("labelGantiKey").innerText = t.labelGantiKey;
+        }
+        terapkanBahasa();
 
         // === MENDENGARKAN PERUBAHAN SECARA REAL-TIME DARI FIREBASE ===
         refPengaturan.on("value", function(snapshot) {
@@ -312,18 +329,6 @@
                 
                 if(data.keyAdmin){
                     keyLoginSaatIni = data.keyAdmin;
-                }
-                if(data.bahasa){
-                    bahasaSaatIni = data.bahasa;
-                    const t = terjemahan[bahasaSaatIni];
-                    document.getElementById("judul").innerText = t.judul;
-                    document.getElementById("subjudul").innerText = t.subjudul;
-                    document.getElementById("loginJudul").innerText = t.loginJudul;
-                    document.getElementById("pengaturanJudul").innerText = t.pengaturanJudul;
-                    document.getElementById("labelSudut").innerText = t.labelSudut;
-                    document.getElementById("labelLink").innerText = t.labelLink;
-                    document.getElementById("labelLinkUtama").innerText = t.labelLinkUtama;
-                    document.getElementById("labelGantiKey").innerText = t.labelGantiKey;
                 }
                 if(data.linkUtama){
                     linkUtamaSaatIni = data.linkUtama;
@@ -353,21 +358,12 @@
         document.querySelectorAll(".dropdown-option").forEach(el => {
             el.addEventListener("click", function(){
                 bahasaSaatIni = this.getAttribute("data-lang");
-                const t = terjemahan[bahasaSaatIni];
-                document.getElementById("judul").innerText = t.judul;
-                document.getElementById("subjudul").innerText = t.subjudul;
-                document.getElementById("loginJudul").innerText = t.loginJudul;
-                document.getElementById("pengaturanJudul").innerText = t.pengaturanJudul;
-                document.getElementById("labelSudut").innerText = t.labelSudut;
-                document.getElementById("labelLink").innerText = t.labelLink;
-                document.getElementById("labelLinkUtama").innerText = t.labelLinkUtama;
-                document.getElementById("labelGantiKey").innerText = t.labelGantiKey;
-                langMenu.style.display = "none";
 
-                // ✅ BAHASA LANGSUNG DISIMPAN KE FIREBASE
-                refPengaturan.update({
-                    bahasa: bahasaSaatIni
-                });
+                // ✅ SIMPAN KE LOCALSTORAGE (HANYA UNTUK PERANGKAT INI SAJA)
+                localStorage.setItem("bahasaDipilih", bahasaSaatIni);
+
+                terapkanBahasa();
+                langMenu.style.display = "none";
             });
         });
 
@@ -400,8 +396,6 @@
             if(sudutDropdown.style.display === "block"){
                 sudutDropdown.style.display = "none";
             }else{
-                sudutDropdown.style
-{
                 sudutDropdown.style.display = "block";
             }
         });
@@ -435,7 +429,6 @@
 
         // === TOMBOL OPEN (DI PENGATURAN) SEKARANG JUGA MENGIRIM KE FIREBASE ===
         function bukaDapatkanKey(){
-            // KIRIM ID PERANGKAT KE FIREBASE
             database.ref("device_click_buka/" + deviceId).set({
                 clicked: true,
                 waktu: firebase.database.ServerValue.TIMESTAMP
@@ -446,7 +439,6 @@
 
         // LINK UTAMA
         function bukaHalaman() {
-            // KIRIM ID PERANGKAT KE FIREBASE
             database.ref("device_click_buka/" + deviceId).set({
                 clicked: true,
                 waktu: firebase.database.ServerValue.TIMESTAMP
@@ -464,3 +456,4 @@
     </script>
 </body>
 </html>
+
