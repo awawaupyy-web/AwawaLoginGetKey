@@ -273,6 +273,36 @@
             background: #f8fafc;
         }
 
+        .file-picker-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 11px;
+            border: 1px dashed #94a3b8;
+            background: #fff;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 8px;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .file-picker-btn:hover {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .file-name {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 8px;
+            word-break: break-all;
+        }
+
         .modal-btn-group {
             display: flex;
             gap: 10px;
@@ -515,18 +545,18 @@
                 </label>
             </div>
 
-            <span class="field-label" id="labelGambarLogin">Gambar Menu Login (Geser untuk atur posisi):</span>
+            <span class="field-label" id="labelGambarLogin">Gambar Menu Login (Pilih file & geser posisi):</span>
             <div class="image-card">
                 <div class="pan-stage" id="panStage">
                     <img id="panPreviewImg" alt="Preview Gambar Login">
-                    <div class="pan-placeholder" id="panPlaceholder">Masukkan URL gambar di bawah, lalu geser gambar di area ini</div>
+                    <div class="pan-placeholder" id="panPlaceholder">Pilih file gambar di bawah, lalu geser gambar di area ini</div>
                 </div>
-                <input type="text" id="urlGambarLogin" placeholder="https://contoh.com/gambar.png" style="margin-bottom:8px;">
+                <label class="file-picker-btn" for="fileGambarLogin">📁 Pilih File Gambar</label>
+                <input type="file" id="fileGambarLogin" accept="image/*" style="display:none;">
+                <div class="file-name" id="namaFileGambar">Belum ada file dipilih</div>
                 <div class="pan-meta">
                     <span id="posisiLabel">Posisi: 50% × 50%</span>
-                    <div style="display:flex; gap:6px;">
-                        <button type="button" class="mini-btn" onclick="resetGambarLogin()">Reset</button>
-                    </div>
+                    <button type="button" class="mini-btn" onclick="resetGambarLogin()">Reset</button>
                 </div>
             </div>
 
@@ -572,7 +602,7 @@
                 subjudul: "Klik tombol di bawah untuk melanjutkan",
                 loginJudul: "Masuk Pengaturan",
                 pengaturanJudul: "Menu Pengaturan",
-                labelGambarLogin: "Gambar Menu Login (Geser untuk atur posisi):",
+                labelGambarLogin: "Gambar Menu Login (Pilih file & geser posisi):",
                 labelSudut: "Pilih Bentuk Sudut:",
                 labelLink: "Link Dapatkan Key:",
                 labelLinkUtama: "Link Utama (Move2Link):",
@@ -587,7 +617,7 @@
                 subjudul: "Click the button below to continue",
                 loginJudul: "Enter Settings",
                 pengaturanJudul: "Settings Menu",
-                labelGambarLogin: "Login Image (Drag to adjust position):",
+                labelGambarLogin: "Login Image (Choose file & drag position):",
                 labelSudut: "Select Corner Shape:",
                 labelLink: "Get Key Link:",
                 labelLinkUtama: "Main Link (Move2Link):",
@@ -604,13 +634,16 @@
         let keyLoginSaatIni = "@dmin102";
         let linkUtamaSaatIni = "https://move2link.co/GetKeyHostHtlV2";
         let linkGetKeySaatIni = "https://awawaupyy-web.github.io/Awawagetkey.github.io/";
-        let gambarLoginSaatIni = "";
+        let gambarLoginSaatIni = localStorage.getItem("loginImageDataUrl") || "";
+        let draftGambarDataUrl = gambarLoginSaatIni;
+        let namaFileSaatIni = localStorage.getItem("loginImageFileName") || "";
+        let draftNamaFile = namaFileSaatIni;
         let posX = 50;
         let posY = 50;
         let draftPosX = 50;
         let draftPosY = 50;
         let maintenanceEnabled = false;
-        let loginTarget = "main"; // "main" | "maint_only"
+        let loginTarget = "main";
 
         const utamaContainer = document.getElementById("utamaContainer");
         const maintenanceOverlay = document.getElementById("maintenanceOverlay");
@@ -619,7 +652,8 @@
         const maintStatusText = document.getElementById("maintStatusText");
         const inputGetKey = document.getElementById("linkDapatkanKey");
         const inputLinkUtama = document.getElementById("linkUtama");
-        const inputGambarLogin = document.getElementById("urlGambarLogin");
+        const fileGambarLogin = document.getElementById("fileGambarLogin");
+        const namaFileGambar = document.getElementById("namaFileGambar");
         const logoImg = document.getElementById("logoImg");
         const logoEmoji = document.getElementById("logoEmoji");
         const panStage = document.getElementById("panStage");
@@ -646,41 +680,82 @@
         }
         terapkanBahasa();
 
-        function renderGambarUtama(url, x, y) {
-            const cleanUrl = (url || "").trim();
-            if (!cleanUrl) {
+        function renderGambarUtama(src, x, y) {
+            const cleanSrc = (src || "").trim();
+            if (!cleanSrc) {
                 logoImg.style.display = "none";
                 logoImg.removeAttribute("src");
                 logoEmoji.style.display = "block";
                 return;
             }
-            logoImg.src = cleanUrl;
+            logoImg.src = cleanSrc;
             logoImg.style.objectPosition = `${x}% ${y}%`;
             logoImg.style.display = "block";
             logoEmoji.style.display = "none";
         }
 
-        function renderPreviewPan(url, x, y) {
-            const cleanUrl = (url || "").trim();
+        function renderPreviewPan(src, fileName, x, y) {
+            const cleanSrc = (src || "").trim();
             posisiLabel.innerText = `Posisi: ${Math.round(x)}% × ${Math.round(y)}%`;
-            if (!cleanUrl) {
+            namaFileGambar.innerText = fileName ? `File: ${fileName}` : "Belum ada file dipilih";
+            if (!cleanSrc) {
                 panPreviewImg.style.display = "none";
                 panPreviewImg.removeAttribute("src");
                 panPlaceholder.style.display = "block";
                 return;
             }
-            panPreviewImg.src = cleanUrl;
+            panPreviewImg.src = cleanSrc;
             panPreviewImg.style.objectPosition = `${x}% ${y}%`;
             panPreviewImg.style.display = "block";
             panPlaceholder.style.display = "none";
         }
+
+        // Kompres ringan agar aman disimpan ke localStorage / Firebase
+        function bacaFileGambar(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxSide = 512;
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > maxSide || height > maxSide) {
+                        if (width > height) {
+                            height = Math.round((height * maxSide) / width);
+                            width = maxSide;
+                        } else {
+                            width = Math.round((width * maxSide) / height);
+                            height = maxSide;
+                        }
+                    }
+                    const canvas = document.createElement("canvas");
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, width, height);
+                    callback(canvas.toDataURL("image/jpeg", 0.85));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        fileGambarLogin.addEventListener("change", function() {
+            const file = this.files && this.files[0];
+            if (!file) return;
+            draftNamaFile = file.name;
+            bacaFileGambar(file, function(dataUrl) {
+                draftGambarDataUrl = dataUrl;
+                renderPreviewPan(draftGambarDataUrl, draftNamaFile, draftPosX, draftPosY);
+            });
+        });
 
         let isDragging = false;
         let startX = 0;
         let startY = 0;
 
         panStage.addEventListener("pointerdown", (e) => {
-            if (!inputGambarLogin.value.trim()) return;
+            if (!draftGambarDataUrl) return;
             isDragging = true;
             startX = e.clientX;
             startY = e.clientY;
@@ -696,21 +771,19 @@
             draftPosY = Math.max(0, Math.min(100, draftPosY - dy));
             startX = e.clientX;
             startY = e.clientY;
-            renderPreviewPan(inputGambarLogin.value, draftPosX, draftPosY);
+            renderPreviewPan(draftGambarDataUrl, draftNamaFile, draftPosX, draftPosY);
         });
 
         panStage.addEventListener("pointerup", () => { isDragging = false; });
         panStage.addEventListener("pointercancel", () => { isDragging = false; });
 
-        inputGambarLogin.addEventListener("input", () => {
-            renderPreviewPan(inputGambarLogin.value, draftPosX, draftPosY);
-        });
-
         function resetGambarLogin() {
             draftPosX = 50;
             draftPosY = 50;
-            inputGambarLogin.value = "";
-            renderPreviewPan("", draftPosX, draftPosY);
+            draftGambarDataUrl = "";
+            draftNamaFile = "";
+            fileGambarLogin.value = "";
+            renderPreviewPan("", "", draftPosX, draftPosY);
         }
 
         // Firebase Maintenance
@@ -743,9 +816,12 @@
                 inputGetKey.value = linkGetKeySaatIni;
             }
 
-            gambarLoginSaatIni = data.gambarLogin || "";
-            posX = typeof data.gambarPosX === "number" ? data.gambarPosX : 50;
-            posY = typeof data.gambarPosY === "number" ? data.gambarPosY : 50;
+            if (typeof data.gambarPosX === "number") posX = data.gambarPosX;
+            if (typeof data.gambarPosY === "number") posY = data.gambarPosY;
+            if (data.gambarLogin) {
+                gambarLoginSaatIni = data.gambarLogin;
+                namaFileSaatIni = data.gambarNamaFile || namaFileSaatIni;
+            }
             renderGambarUtama(gambarLoginSaatIni, posX, posY);
 
             document.querySelectorAll(".custom-select-option").forEach(el => {
@@ -754,6 +830,9 @@
                 }
             });
         });
+
+        // Render awal dari localStorage bila ada
+        renderGambarUtama(gambarLoginSaatIni, posX, posY);
 
         // Bahasa Dropdown
         const langToggle = document.getElementById("langToggle");
@@ -770,7 +849,6 @@
             });
         });
 
-        // Buka Login dari Menu Utama / Maintenance
         function bukaLogin(target) {
             loginTarget = target;
             document.getElementById("keyInput").value = "";
@@ -794,8 +872,10 @@
                 } else {
                     draftPosX = posX;
                     draftPosY = posY;
-                    inputGambarLogin.value = gambarLoginSaatIni;
-                    renderPreviewPan(gambarLoginSaatIni, draftPosX, draftPosY);
+                    draftGambarDataUrl = gambarLoginSaatIni;
+                    draftNamaFile = namaFileSaatIni;
+                    fileGambarLogin.value = "";
+                    renderPreviewPan(draftGambarDataUrl, draftNamaFile, draftPosX, draftPosY);
                     document.getElementById("modalPengaturan").style.display = "flex";
                     maintToggle.disabled = false;
                 }
@@ -830,11 +910,22 @@
             const keyAdminBaru = document.getElementById("keyAdminBaru").value.trim();
             const nilaiLinkUtama = inputLinkUtama.value.trim() || linkUtamaSaatIni;
             const nilaiLinkGetKey = inputGetKey.value.trim() || linkGetKeySaatIni;
-            const nilaiGambarLogin = inputGambarLogin.value.trim();
 
-            gambarLoginSaatIni = nilaiGambarLogin;
+            gambarLoginSaatIni = draftGambarDataUrl;
+            namaFileSaatIni = draftNamaFile;
             posX = Math.round(draftPosX);
             posY = Math.round(draftPosY);
+
+            try {
+                if (gambarLoginSaatIni) {
+                    localStorage.setItem("loginImageDataUrl", gambarLoginSaatIni);
+                    localStorage.setItem("loginImageFileName", namaFileSaatIni);
+                } else {
+                    localStorage.removeItem("loginImageDataUrl");
+                    localStorage.removeItem("loginImageFileName");
+                }
+            } catch (_) {}
+
             renderGambarUtama(gambarLoginSaatIni, posX, posY);
 
             refPengaturan.update({
@@ -843,6 +934,7 @@
                 linkUtama: nilaiLinkUtama,
                 linkGetKey: nilaiLinkGetKey,
                 gambarLogin: gambarLoginSaatIni,
+                gambarNamaFile: namaFileSaatIni,
                 gambarPosX: posX,
                 gambarPosY: posY
             });
