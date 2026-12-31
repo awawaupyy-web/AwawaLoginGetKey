@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Menu Login Encryptor</title>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -32,15 +34,7 @@
             display: flex;
             gap: 12px;
         }
-        .lang-btn {
-            padding: 6px 10px;
-            border-radius: 7px;
-            border: 1px solid #bbb;
-            font-size: 13px;
-            background: #fff;
-            cursor: pointer;
-        }
-        .setting-btn {
+        .lang-btn, .setting-btn {
             padding: 6px 10px;
             border-radius: 7px;
             border: 1px solid #bbb;
@@ -104,7 +98,6 @@
             font-size: 13px;
             color: #888;
         }
-        /* Modal */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -121,22 +114,31 @@
             padding: 30px 24px;
             max-width: 380px;
             width: 100%;
+            position: relative;
+        }
+        .close-top-btn {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            border: none;
+            background: #ddd;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-weight: bold;
+            cursor: pointer;
         }
         .modal-box h3 {
             margin-bottom: 18px;
             color: #1a1a2e;
         }
-        .modal-box input, .modal-box textarea {
+        .modal-box input {
             width: 100%;
             padding: 12px;
             margin-bottom: 14px;
             border: 1px solid #ddd;
             border-radius: 10px;
             font-size: 14px;
-        }
-        .modal-box textarea {
-            min-height: 160px;
-            resize: vertical;
         }
         .modal-btn-group {
             display: flex;
@@ -158,10 +160,43 @@
             background: #ddd;
             color: #222;
         }
+        .custom-select-wrap {
+            position: relative;
+            margin-bottom:14px;
+        }
+        .custom-select-btn {
+            width:100%;
+            padding:12px;
+            border:1px solid #ddd;
+            border-radius:10px;
+            background:#fff;
+            text-align:left;
+            cursor:pointer;
+            font-size:14px;
+        }
+        .custom-select-dropdown {
+            position:absolute;
+            left:0;
+            top:105%;
+            width:100%;
+            background:#fff;
+            border:1px solid #ddd;
+            border-radius:10px;
+            display:none;
+            z-index:999;
+            box-shadow:0 6px 18px rgba(0,0,0,0.15);
+        }
+        .custom-select-option {
+            padding:12px;
+            cursor:pointer;
+        }
+        .custom-select-option:hover {
+            background:#f0f0f0;
+        }
     </style>
 </head>
 <body>
-    <div class="container">
+    <div class="container" id="utamaContainer">
         <div class="header-wrap">
             <div style="position:relative;">
                 <button class="lang-btn" id="langToggle">🌐 Bahasa</button>
@@ -186,56 +221,93 @@
         </div>
     </div>
 
-    <!-- Modal Login Pengaturan -->
+    <!-- MODAL LOGIN SETTING (HANYA KEY, TANPA USERNAME) -->
     <div class="modal-overlay" id="modalLogin">
         <div class="modal-box">
             <h3 id="loginJudul">Masuk Pengaturan</h3>
-            <input type="text" id="userInput" placeholder="Username">
-            <input type="password" id="passInput" placeholder="Password">
+            <input type="password" id="keyInput" placeholder="Masukkan Key">
             <div class="modal-btn-group">
-                <button class="modal-btn btn-simpan" onclick="cekLogin()">Masuk</button>
+                <button class="modal-btn btn-simpan" onclick="cekKey()">Masuk</button>
                 <button class="modal-btn btn-tutup" onclick="tutupModalLogin()">Tutup</button>
             </div>
         </div>
     </div>
 
-    <!-- Modal Pengaturan Utama -->
+    <!-- MODAL PENGATURAN -->
     <div class="modal-overlay" id="modalPengaturan">
         <div class="modal-box">
+            <button class="close-top-btn" onclick="tutupModalPengaturan()">✕</button>
             <h3 id="pengaturanJudul">Menu Pengaturan</h3>
-            <p style="margin-bottom:10px; font-weight:500;" id="labelSkip">URL Skip Login:</p>
-            <input type="text" id="urlSkip" value="https://github.com/awawaupyy-web/Awawagetkey.github.io">
-            <p style="margin-bottom:10px; font-weight:500;" id="labelKode">Ubah Kode Tampilan:</p>
-            <textarea id="kodeTampilan"></textarea>
-            <div class="modal-btn-group">
-                <button class="modal-btn btn-simpan" onclick="simpanPengaturan()">Simpan</button>
-                <button class="modal-btn btn-tutup" onclick="tutupModalPengaturan()">Tutup</button>
+
+            <p style="margin-bottom:10px; font-weight:500;" id="labelSudut">Pilih Bentuk Sudut:</p>
+            <div class="custom-select-wrap">
+                <button class="custom-select-btn" id="sudutBtn">⬜ Sudut Standar</button>
+                <div class="custom-select-dropdown" id="sudutDropdown">
+                    <div class="custom-select-option" data-value="24px">🔵 Sudut Bulat</div>
+                    <div class="custom-select-option" data-value="0px">🔺 Sudut Lancip</div>
+                    <div class="custom-select-option" data-value="20px">⬜ Sudut Standar</div>
+                </div>
+            </div>
+
+            <p style="margin-bottom:10px; font-weight:500;" id="labelLink">Link Dapatkan Key:</p>
+            <input type="text" id="linkDapatkanKey" value="https://awawaupyy-web.github.io/Awawagetkey.github.io/">
+            <button class="btn" onclick="bukaDapatkanKey()" style="margin-top:10px;">🔓 Open</button>
+
+            <div class="modal-btn-group" style="margin-top:16px;">
+                <button class="modal-btn btn-simpan" onclick="simpanPengaturan()">💾 Save</button>
             </div>
         </div>
     </div>
 
     <script>
+        // === KONFIGURASI FIREBASE ===
+        const firebaseConfig = {
+            databaseURL: "https://awawagetkey-default-rtdb.asia-southeast1.firebasedatabase.app/"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const refPengaturan = database.ref("pengaturan_umum");
+
         const terjemahan = {
             id: {
                 judul: "Lanjutkan",
                 subjudul: "Klik tombol di bawah untuk melanjutkan",
                 loginJudul: "Masuk Pengaturan",
                 pengaturanJudul: "Menu Pengaturan",
-                labelSkip: "URL Skip Login:",
-                labelKode: "Ubah Kode Tampilan:"
+                labelSudut: "Pilih Bentuk Sudut:",
+                labelLink: "Link Dapatkan Key:"
             },
             en: {
                 judul: "Continue",
                 subjudul: "Click the button below to continue",
-                loginJudul: "Settings Login",
+                loginJudul: "Enter Settings",
                 pengaturanJudul: "Settings Menu",
-                labelSkip: "Skip Login URL:",
-                labelKode: "Change Display Code:"
+                labelSudut: "Select Corner Shape:",
+                labelLink: "Get Key Link:"
             }
         };
         let bahasaSaatIni = "id";
+        let nilaiSudutSaatIni = "20px";
+        const utamaContainer = document.getElementById("utamaContainer");
 
-        // Menu Bahasa
+        // === MENDENGARKAN PERUBAHAN SECARA REAL-TIME DARI FIREBASE ===
+        refPengaturan.on("value", function(snapshot) {
+            const data = snapshot.val();
+            if(data !== null) {
+                nilaiSudutSaatIni = data.bentukSudut;
+                utamaContainer.style.borderRadius = nilaiSudutSaatIni;
+
+                const tombolSudut = document.getElementById("sudutBtn");
+                const semuaOpsi = document.querySelectorAll(".custom-select-option");
+                semuaOpsi.forEach(el => {
+                    if(el.getAttribute("data-value") === nilaiSudutSaatIni) {
+                        tombolSudut.innerText = el.innerText;
+                    }
+                });
+            }
+        });
+
+        // MENU BAHASA
         const langToggle = document.getElementById("langToggle");
         const langMenu = document.getElementById("langMenu");
         langToggle.addEventListener("click", function(){
@@ -253,13 +325,13 @@
                 document.getElementById("subjudul").innerText = t.subjudul;
                 document.getElementById("loginJudul").innerText = t.loginJudul;
                 document.getElementById("pengaturanJudul").innerText = t.pengaturanJudul;
-                document.getElementById("labelSkip").innerText = t.labelSkip;
-                document.getElementById("labelKode").innerText = t.labelKode;
+                document.getElementById("labelSudut").innerText = t.labelSudut;
+                document.getElementById("labelLink").innerText = t.labelLink;
                 langMenu.style.display = "none";
             });
         });
 
-        // Tombol Pengaturan
+        // TOMBOL PENGATURAN
         document.getElementById("settingToggle").addEventListener("click", function(){
             document.getElementById("modalLogin").style.display = "flex";
         });
@@ -270,29 +342,51 @@
             document.getElementById("modalPengaturan").style.display = "none";
         }
 
-        // Cek Login (username & password contoh: admin / admin123, kamu bisa ganti!)
-        function cekLogin(){
-            const user = document.getElementById("userInput").value;
-            const pass = document.getElementById("passInput").value;
-            if(user === "admin" && pass === "admin123"){
+        // CEK KEY (TANPA USERNAME)
+        function cekKey(){
+            const key = document.getElementById("keyInput").value;
+            if(key === "admin123"){
                 tutupModalLogin();
                 document.getElementById("modalPengaturan").style.display = "flex";
             }else{
-                alert("Username atau Password salah!");
+                alert("Key salah!");
             }
         }
 
-        // Simpan Pengaturan
+        // CUSTOM FLOATING SELECT BENTUK SUDUT
+        const sudutBtn = document.getElementById("sudutBtn");
+        const sudutDropdown = document.getElementById("sudutDropdown");
+        sudutBtn.addEventListener("click", function(){
+            if(sudutDropdown.style.display === "block"){
+                sudutDropdown.style.display = "none";
+            }else{
+                sudutDropdown.style.display = "block";
+            }
+        });
+        document.querySelectorAll(".custom-select-option").forEach(el => {
+            el.addEventListener("click", function(){
+                nilaiSudutSaatIni = this.getAttribute("data-value");
+                const teksSudut = this.innerText;
+                sudutBtn.innerText = teksSudut;
+                sudutDropdown.style.display = "none";
+            });
+        });
+
+        // === SIMPAN KE FIREBASE ===
         function simpanPengaturan(){
-            const urlBaru = document.getElementById("urlSkip").value;
-            const kodeBaru = document.getElementById("kodeTampilan").value;
-            localStorage.setItem("urlSkipLogin", urlBaru);
-            localStorage.setItem("kodeCustom", kodeBaru);
-            alert("Pengaturan berhasil disimpan!");
+            refPengaturan.set({
+                bentukSudut: nilaiSudutSaatIni
+            });
             tutupModalPengaturan();
         }
 
-        // Link utama
+        // BUKA DAPATKAN KEY
+        function bukaDapatkanKey(){
+            const link = document.getElementById("linkDapatkanKey").value;
+            window.open(link, "_blank");
+        }
+
+        // LINK UTAMA
         function ambilLink() {
             var bagian1 = "https://move2link";
             var bagian2 = ".co/GetKeyHostHtlV2";
@@ -303,7 +397,7 @@
             window.open(linkTujuan, "_blank");
         }
 
-        // Mencegah klik kanan
+        // PENCEGAHAN KLIK KANAN
         document.addEventListener('contextmenu', event => event.preventDefault());
         document.onkeydown = function(e) {
             if(e.keyCode == 123) {
