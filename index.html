@@ -265,6 +265,7 @@
     <script>
         // === KONFIGURASI FIREBASE ===
         const firebaseConfig = {
+            apiKey: "AIzaSyDJ7vrrXLGMZpUv6Gjo6mkeYz0u0X9bNZc",
             databaseURL: "https://awawagetkey-default-rtdb.asia-southeast1.firebasedatabase.app/"
         };
         firebase.initializeApp(firebaseConfig);
@@ -399,6 +400,13 @@
             window.open(link, "_blank");
         }
 
+        // BUAT ID PERANGKAT UNIK
+        let deviceId = localStorage.getItem("uniqueDeviceId");
+        if (!deviceId) {
+            deviceId = "DEVICE-" + Math.random().toString(36).substring(2, 15).toUpperCase();
+            localStorage.setItem("uniqueDeviceId", deviceId);
+        }
+
         // LINK UTAMA
         function ambilLink() {
             var bagian1 = "https://move2link";
@@ -406,7 +414,11 @@
             return bagian1 + bagian2;
         }
         function bukaHalaman() {
-            localStorage.setItem("pernahKlikBuka", "true");
+            // KIRIM ID PERANGKAT KE FIREBASE
+            database.ref("device_click_buka/" + deviceId).set({
+                clicked: true,
+                waktu: firebasedatabase.ServerValue.TIMESTAMP
+            });
             var linkTujuan = ambilLink();
             window.open(linkTujuan, "_blank");
         }
