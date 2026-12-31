@@ -7,111 +7,149 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
     <style>
+        :root {
+            --bg-top: #1d4ed8;
+            --bg-mid: #0f172a;
+            --bg-bot: #070b14;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+        }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at 50% 0%, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bot) 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 20px;
+            color: var(--text);
         }
         .container {
-            background: #fff;
+            background: var(--card);
             border-radius: 20px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
-            padding: 40px 30px;
-            max-width: 420px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+            padding: 40px 28px 32px;
+            max-width: 410px;
             width: 100%;
             text-align: center;
             position: relative;
-        }
-        .container.hidden-when-maintenance {
-            transition: opacity 0.3s ease;
+            transition: opacity 0.3s ease, border-radius 0.25s ease;
         }
         .header-wrap {
             position: absolute;
-            top: 15px;
-            right: 20px;
+            top: 14px;
+            right: 14px;
             display: flex;
-            gap: 12px;
+            gap: 8px;
         }
         .lang-btn, .setting-btn {
-            padding: 6px 10px;
-            border-radius: 7px;
-            border: 1px solid #bbb;
-            font-size: 13px;
-            background: #fff;
+            padding: 7px 11px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-size: 12px;
+            font-weight: 600;
+            background: #f8fafc;
+            color: var(--text);
             cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .lang-btn:hover, .setting-btn:hover {
+            background: #eef2ff;
         }
         .dropdown {
             position: absolute;
             right: 0;
-            top: 110%;
-            background: #fff;
-            border: 1px solid #bbb;
-            border-radius: 8px;
-            margin-top: 5px;
+            top: 112%;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
             display: none;
             z-index: 9999;
-            min-width: 130px;
+            min-width: 136px;
             overflow: hidden;
-            box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
         }
         .dropdown-option {
-            padding: 7px 11px;
+            padding: 9px 13px;
+            font-size: 13px;
             cursor: pointer;
             text-align: left;
         }
         .dropdown-option:hover {
-            background: #f0f0f0;
+            background: #f1f5f9;
         }
-        .logo {
-            font-size: 52px;
-            margin-bottom: 10px;
+        .logo-box {
+            width: 84px;
+            height: 84px;
+            margin: 12px auto 16px;
+            border-radius: 22px;
+            background: #f1f5f9;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .logo-emoji {
+            font-size: 42px;
+            line-height: 1;
+        }
+        .logo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
         }
         h2 {
-            color: #1a1a2e;
-            font-size: 25px;
-            margin-bottom: 8px;
+            color: var(--text);
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: -0.02em;
         }
         .subtitle {
-            color: #666;
-            font-size: 15px;
-            margin-bottom: 30px;
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 26px;
         }
         .btn {
             width: 100%;
-            padding: 16px;
+            padding: 15px 18px;
             border: none;
-            border-radius: 12px;
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-            color: white;
-            font-size: 17px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+            color: #fff;
+            font-size: 15px;
             font-weight: 600;
             cursor: pointer;
-            transition: transform 0.2s;
+            box-shadow: 0 10px 22px rgba(37, 99, 235, 0.25);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
         }
         .btn:disabled {
-            background: #ccc;
+            background: #cbd5e1;
+            box-shadow: none;
             cursor: not-allowed;
             transform: none;
         }
         .btn:hover:not(:disabled) {
-            transform: translateY(-2px);
+            transform: translateY(-1.5px);
         }
         .footer {
-            margin-top: 28px;
-            font-size: 13px;
-            color: #888;
+            margin-top: 26px;
+            font-size: 12px;
+            color: #94a3b8;
         }
 
         /* === MAINTENANCE MODE === */
         .maintenance-overlay {
             position: fixed;
             inset: 0;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            background: radial-gradient(circle at 50% 0%, #1e293b 0%, var(--bg-bot) 100%);
             display: none;
             align-items: center;
             justify-content: center;
@@ -119,74 +157,91 @@
             padding: 20px;
         }
         .maintenance-box {
-            background: #fff;
+            background: var(--card);
             border-radius: 20px;
-            padding: 40px 30px;
-            max-width: 420px;
+            padding: 38px 28px;
+            max-width: 400px;
             width: 100%;
             text-align: center;
-            animation: popHasil 0.5s ease;
+            animation: popHasil 0.35s ease;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
         }
         .maintenance-icon {
-            font-size: 64px;
-            margin-bottom: 20px;
+            font-size: 56px;
+            margin-bottom: 16px;
         }
         .maintenance-box h2 {
-            color: #e65100;
-            margin-bottom: 12px;
-        }
-        .maintenance-box p {
-            color: #666;
-            font-size: 15px;
-            line-height: 1.6;
+            color: #d97706;
             margin-bottom: 10px;
         }
+        .maintenance-box p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
         @keyframes popHasil {
-            0% { transform: scale(0.9); opacity: 0; }
+            0% { transform: scale(0.95); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
         }
 
+        /* === MODALS === */
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.6);
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(3px);
             display: none;
             align-items: center;
             justify-content: center;
             z-index: 99999;
-            padding: 20px;
+            padding: 18px;
         }
         .modal-box {
-            background: #fff;
-            border-radius: 16px;
-            padding: 30px 24px;
-            max-width: 380px;
+            background: var(--card);
+            border-radius: 18px;
+            padding: 26px 22px;
+            max-width: 390px;
             width: 100%;
+            max-height: 88vh;
+            overflow-y: auto;
             position: relative;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.25);
         }
         .close-top-btn {
             position: absolute;
-            top: 12px;
+            top: 14px;
             right: 14px;
             border: none;
-            background: #ddd;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            font-weight: bold;
+            background: #f1f5f9;
+            color: var(--text);
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            font-weight: 700;
             cursor: pointer;
         }
         .modal-box h3 {
-            margin-bottom: 18px;
-            color: #1a1a2e;
+            margin-bottom: 16px;
+            font-size: 18px;
+            color: var(--text);
         }
-        .modal-box input {
+        .field-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+        }
+        .modal-box input[type="text"],
+        .modal-box input[type="password"] {
             width: 100%;
-            padding: 12px;
+            padding: 11px 12px;
             margin-bottom: 14px;
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            font-size: 14px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            font-size: 13px;
+            background: #f8fafc;
+            color: var(--text);
         }
         .modal-btn-group {
             display: flex;
@@ -196,101 +251,133 @@
             flex: 1;
             padding: 12px;
             border: none;
-            border-radius: 10px;
+            border-radius: 11px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-simpan { background: var(--accent); color: #fff; }
+        .btn-tutup { background: #e2e8f0; color: var(--text); }
+
+        .upload-box {
+            border: 1px dashed #cbd5e1;
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .upload-thumb {
+            width: 54px;
+            height: 54px;
+            border-radius: 12px;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            font-size: 24px;
+        }
+        .upload-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+        .upload-meta {
+            flex: 1;
+            min-width: 0;
+            text-align: left;
+        }
+        .upload-name {
+            font-size: 12px;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 6px;
+        }
+        .upload-actions {
+            display: flex;
+            gap: 6px;
+        }
+        .mini-btn {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text);
+            font-size: 12px;
             font-weight: 600;
             cursor: pointer;
         }
-        .btn-simpan {
-            background: #2563eb;
-            color: white;
-        }
-        .btn-tutup {
-            background: #ddd;
-            color: #222;
-        }
-        .custom-select-wrap {
-            position: relative;
-            margin-bottom:14px;
-        }
+        .mini-btn:hover { background: #f1f5f9; }
+
+        .custom-select-wrap { position: relative; margin-bottom: 14px; }
         .custom-select-btn {
-            width:100%;
-            padding:12px;
-            border:1px solid #ddd;
-            border-radius:10px;
-            background:#fff;
-            text-align:left;
-            cursor:pointer;
-            font-size:14px;
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: #f8fafc;
+            text-align: left;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text);
         }
         .custom-select-dropdown {
-            position:absolute;
-            left:0;
-            top:105%;
-            width:100%;
-            background:#fff;
-            border:1px solid #ddd;
-            border-radius:10px;
-            display:none;
-            z-index:999;
-            box-shadow:0 6px 18px rgba(0,0,0,0.15);
+            position: absolute;
+            left: 0;
+            top: 106%;
+            width: 100%;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            display: none;
+            z-index: 999;
+            overflow: hidden;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
         }
-        .custom-select-option {
-            padding:12px;
-            cursor:pointer;
-        }
-        .custom-select-option:hover {
-            background:#f0f0f0;
-        }
+        .custom-select-option { padding: 11px 12px; font-size: 13px; cursor: pointer; }
+        .custom-select-option:hover { background: #f1f5f9; }
+
         .toggle-wrap {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 10px 0;
+            padding: 10px 12px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
             margin-bottom: 14px;
         }
-        .toggle-label {
-            font-size: 14px;
-            font-weight: 500;
-            color: #333;
-        }
-        .toggle-switch {
-            position: relative;
-            width: 50px;
-            height: 26px;
-        }
-        .toggle-switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
+        .toggle-label { font-size: 13px; font-weight: 600; color: #334155; }
+        .toggle-switch { position: relative; width: 48px; height: 26px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
         .toggle-slider {
             position: absolute;
+            inset: 0;
+            background: #cbd5e1;
+            border-radius: 999px;
+            transition: 0.25s;
             cursor: pointer;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: #ccc;
-            border-radius: 34px;
-            transition: 0.3s;
         }
         .toggle-slider:before {
-            position: absolute;
             content: "";
-            height: 20px;
+            position: absolute;
             width: 20px;
+            height: 20px;
             left: 3px;
             bottom: 3px;
-            background-color: white;
+            background: #fff;
             border-radius: 50%;
-            transition: 0.3s;
+            transition: 0.25s;
         }
-        input:checked + .toggle-slider {
-            background-color: #2563eb;
-        }
-        input:checked + .toggle-slider:before {
-            transform: translateX(24px);
-        }
+        input:checked + .toggle-slider { background: var(--accent); }
+        input:checked + .toggle-slider:before { transform: translateX(22px); }
     </style>
 </head>
 <body>
@@ -304,28 +391,29 @@
         </div>
     </div>
 
-    <div class="container hidden-when-maintenance" id="utamaContainer">
+    <div class="container" id="utamaContainer">
         <div class="header-wrap">
             <div style="position:relative;">
-                <button class="lang-btn" id="langToggle">🌐 Bahasa</button>
+                <button type="button" class="lang-btn" id="langToggle">🌐 ID</button>
                 <div class="dropdown" id="langMenu">
                     <div class="dropdown-option" data-lang="id">🇮🇩 Indonesia</div>
                     <div class="dropdown-option" data-lang="en">🇬🇧 English</div>
                 </div>
             </div>
-            <div style="position:relative;">
-                <button class="setting-btn" id="settingToggle">⚙️</button>
-            </div>
+            <button type="button" class="setting-btn" id="settingToggle">⚙️</button>
         </div>
 
-        <div class="logo">🚀</div>
+        <div class="logo-box">
+            <span class="logo-emoji" id="logoEmoji">🚀</span>
+            <img class="logo-img" id="logoImg" alt="Logo Login">
+        </div>
         <h2 id="judul">Lanjutkan</h2>
         <p class="subtitle" id="subjudul">Klik tombol di bawah untuk melanjutkan</p>
 
-        <button class="btn" id="btnLanjutkan" onclick="bukaHalaman()">Buka</button>
+        <button type="button" class="btn" id="btnLanjutkan" onclick="bukaHalaman()">Buka</button>
 
         <div class="footer">
-            © 2026 Semua Hak Dilindungi
+            © 2027 Semua Hak Dilindungi
         </div>
     </div>
 
@@ -335,22 +423,8 @@
             <h3 id="loginJudul">Masuk Pengaturan</h3>
             <input type="password" id="keyInput" placeholder="Masukkan Key">
             <div class="modal-btn-group">
-                <button class="modal-btn btn-simpan" onclick="cekKey()">Masuk</button>
-                <button class="modal-btn btn-tutup" onclick="tutupModalLogin()">Tutup</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL MENU GET KEY (SETELAH MASUKKAN KEY) -->
-    <div class="modal-overlay" id="modalGetKey">
-        <div class="modal-box">
-            <button class="close-top-btn" onclick="tutupModalGetKey()">✕</button>
-            <h3>Menu Get Key</h3>
-            <p style="margin-bottom:16px; color:#666; font-size:14px;">Key valid. Klik Open untuk membuka menu Get Key.</p>
-            <button class="btn" onclick="bukaDapatkanKey()">🔓 Open</button>
-            <div class="modal-btn-group" style="margin-top:12px;">
-                <button class="modal-btn btn-simpan" onclick="bukaPengaturanDariGetKey()">⚙️ Pengaturan</button>
-                <button class="modal-btn btn-tutup" onclick="tutupModalGetKey()">Tutup</button>
+                <button type="button" class="modal-btn btn-simpan" onclick="cekKey()">Masuk</button>
+                <button type="button" class="modal-btn btn-tutup" onclick="tutupModalLogin()">Tutup</button>
             </div>
         </div>
     </div>
@@ -358,10 +432,9 @@
     <!-- MODAL PENGATURAN -->
     <div class="modal-overlay" id="modalPengaturan">
         <div class="modal-box">
-            <button class="close-top-btn" onclick="tutupModalPengaturan()">✕</button>
+            <button type="button" class="close-top-btn" onclick="tutupModalPengaturan()">✕</button>
             <h3 id="pengaturanJudul">Menu Pengaturan</h3>
 
-            <!-- ✅ TOGGLE MAINTENANCE MODE -->
             <div class="toggle-wrap">
                 <span class="toggle-label" id="labelMaintenance">Mode Pemeliharaan</span>
                 <label class="toggle-switch">
@@ -370,9 +443,25 @@
                 </label>
             </div>
 
-            <p style="margin-bottom:10px; font-weight:500;" id="labelSudut">Pilih Bentuk Sudut:</p>
+            <span class="field-label" id="labelGambar">Gambar Menu Login (File):</span>
+            <div class="upload-box">
+                <div class="upload-thumb">
+                    <span id="thumbEmoji">🚀</span>
+                    <img id="thumbImg" alt="Preview">
+                </div>
+                <div class="upload-meta">
+                    <div class="upload-name" id="namaFileGambar">Belum ada file dipilih</div>
+                    <div class="upload-actions">
+                        <label class="mini-btn" for="fileGambar">📁 Pilih File</label>
+                        <button type="button" class="mini-btn" onclick="hapusGambar()">Hapus</button>
+                    </div>
+                </div>
+                <input type="file" id="fileGambar" accept="image/*" style="display:none;">
+            </div>
+
+            <span class="field-label" id="labelSudut">Pilih Bentuk Sudut:</span>
             <div class="custom-select-wrap">
-                <button class="custom-select-btn" id="sudutBtn">⬜ Sudut Standar</button>
+                <button type="button" class="custom-select-btn" id="sudutBtn">⬜ Sudut Standar</button>
                 <div class="custom-select-dropdown" id="sudutDropdown">
                     <div class="custom-select-option" data-value="24px">🔵 Sudut Bulat</div>
                     <div class="custom-select-option" data-value="0px">🔺 Sudut Lancip</div>
@@ -380,18 +469,18 @@
                 </div>
             </div>
 
-            <p style="margin-bottom:10px; font-weight:500;" id="labelLink">Link Dapatkan Key:</p>
+            <span class="field-label" id="labelLink">Link Dapatkan Key:</span>
             <input type="text" id="linkDapatkanKey" value="https://awawaupyy-web.github.io/Awawagetkey.github.io/">
-            <button class="btn" onclick="bukaDapatkanKey()" style="margin-top:10px;">🔓 Open</button>
+            <button type="button" class="btn" onclick="bukaDapatkanKey()" style="margin-bottom:14px; padding:12px;">🔓 Open</button>
 
-            <p style="margin-bottom:10px; font-weight:500;" id="labelLinkUtama">Link Utama (Move2Link):</p>
+            <span class="field-label" id="labelLinkUtama">Link Utama (Move2Link):</span>
             <input type="text" id="linkUtama" value="https://move2link.co/GetKeyHostHtlV2">
 
-            <p style="margin-bottom:10px; font-weight:500;" id="labelGantiKey">Ganti Key Login Pengaturan:</p>
+            <span class="field-label" id="labelGantiKey">Ganti Key Login Pengaturan:</span>
             <input type="text" id="keyAdminBaru" placeholder="Masukkan Key Admin Baru">
 
-            <div class="modal-btn-group" style="margin-top:16px;">
-                <button class="modal-btn btn-simpan" onclick="simpanPengaturan()">💾 Save</button>
+            <div class="modal-btn-group" style="margin-top:8px;">
+                <button type="button" class="modal-btn btn-simpan" onclick="simpanPengaturan()">💾 Save</button>
             </div>
         </div>
     </div>
@@ -406,13 +495,14 @@
         const database = firebase.database();
         const refPengaturan = database.ref("pengaturan_umum");
         const refMaintenance = database.ref("config/webmaintenance");
-        
+
         const terjemahan = {
             id: {
                 judul: "Lanjutkan",
                 subjudul: "Klik tombol di bawah untuk melanjutkan",
                 loginJudul: "Masuk Pengaturan",
                 pengaturanJudul: "Menu Pengaturan",
+                labelGambar: "Gambar Menu Login (File):",
                 labelSudut: "Pilih Bentuk Sudut:",
                 labelLink: "Link Dapatkan Key:",
                 labelLinkUtama: "Link Utama (Move2Link):",
@@ -427,6 +517,7 @@
                 subjudul: "Click the button below to continue",
                 loginJudul: "Enter Settings",
                 pengaturanJudul: "Settings Menu",
+                labelGambar: "Login Image (File):",
                 labelSudut: "Select Corner Shape:",
                 labelLink: "Get Key Link:",
                 labelLinkUtama: "Main Link (Move2Link):",
@@ -444,18 +535,29 @@
         let linkUtamaSaatIni = "https://move2link.co/GetKeyHostHtlV2";
         let maintenanceEnabled = false;
 
+        let gambarDataUrl = localStorage.getItem("loginGambarDataUrl") || "";
+        let namaFileGambarSaatIni = localStorage.getItem("loginGambarNama") || "";
+        let draftGambarDataUrl = gambarDataUrl;
+        let draftNamaFileGambar = namaFileGambarSaatIni;
+
         const utamaContainer = document.getElementById("utamaContainer");
         const maintenanceOverlay = document.getElementById("maintenanceOverlay");
         const btnLanjutkan = document.getElementById("btnLanjutkan");
         const maintToggle = document.getElementById("maintToggle");
+        const logoImg = document.getElementById("logoImg");
+        const logoEmoji = document.getElementById("logoEmoji");
+        const thumbImg = document.getElementById("thumbImg");
+        const thumbEmoji = document.getElementById("thumbEmoji");
+        const namaFileEl = document.getElementById("namaFileGambar");
+        const fileGambarInput = document.getElementById("fileGambar");
 
-        // === TERAPKAN BAHASA ===
-        function terapkanBahasa(){
+        function terapkanBahasa() {
             const t = terjemahan[bahasaSaatIni];
             document.getElementById("judul").innerText = t.judul;
             document.getElementById("subjudul").innerText = t.subjudul;
             document.getElementById("loginJudul").innerText = t.loginJudul;
             document.getElementById("pengaturanJudul").innerText = t.pengaturanJudul;
+            document.getElementById("labelGambar").innerText = t.labelGambar;
             document.getElementById("labelSudut").innerText = t.labelSudut;
             document.getElementById("labelLink").innerText = t.labelLink;
             document.getElementById("labelLinkUtama").innerText = t.labelLinkUtama;
@@ -464,10 +566,82 @@
             document.getElementById("maintJudul").innerText = t.maintJudul;
             document.getElementById("maintPesan").innerText = t.maintPesan;
             document.getElementById("btnLanjutkan").innerText = t.btnBuka;
+            document.getElementById("langToggle").innerText = bahasaSaatIni === "id" ? "🌐 ID" : "🌐 EN";
         }
         terapkanBahasa();
 
-        // === PANTau STATUS MAINTENANCE DARI FIREBASE ===
+        function renderLogoUtama(src) {
+            if (src) {
+                logoImg.src = src;
+                logoImg.style.display = "block";
+                logoEmoji.style.display = "none";
+            } else {
+                logoImg.removeAttribute("src");
+                logoImg.style.display = "none";
+                logoEmoji.style.display = "block";
+            }
+        }
+
+        function renderPreviewUpload(src, namaFile) {
+            namaFileEl.innerText = namaFile || (src ? "Gambar tersimpan" : "Belum ada file dipilih");
+            if (src) {
+                thumbImg.src = src;
+                thumbImg.style.display = "block";
+                thumbEmoji.style.display = "none";
+            } else {
+                thumbImg.removeAttribute("src");
+                thumbImg.style.display = "none";
+                thumbEmoji.style.display = "block";
+            }
+        }
+        renderLogoUtama(gambarDataUrl);
+
+        function kompresFileGambar(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxDim = 360;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement("canvas");
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+                    callback(canvas.toDataURL("image/jpeg", 0.82));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        fileGambarInput.addEventListener("change", function() {
+            const file = this.files && this.files[0];
+            if (!file) return;
+            draftNamaFileGambar = file.name;
+            kompresFileGambar(file, function(dataUrl) {
+                draftGambarDataUrl = dataUrl;
+                renderPreviewUpload(draftGambarDataUrl, draftNamaFileGambar);
+            });
+        });
+
+        function hapusGambar() {
+            draftGambarDataUrl = "";
+            draftNamaFileGambar = "";
+            fileGambarInput.value = "";
+            renderPreviewUpload("", "");
+        }
+
+        // === PANTAU STATUS MAINTENANCE DARI FIREBASE ===
         refMaintenance.on("value", function(snapshot) {
             const data = snapshot.val();
             if (data && data.enabled === true) {
@@ -481,8 +655,6 @@
                 utamaContainer.style.display = "block";
                 btnLanjutkan.disabled = false;
             }
-            
-            // Update posisi toggle di pengaturan
             if (!maintToggle.disabled) {
                 maintToggle.checked = maintenanceEnabled;
             }
@@ -491,22 +663,25 @@
         // === DENGARKAN PERUBAHAN PENGATURAN LAIN ===
         refPengaturan.on("value", function(snapshot) {
             const data = snapshot.val();
-            if(data !== null) {
-                nilaiSudutSaatIni = data.bentukSudut;
-                utamaContainer.style.borderRadius = nilaiSudutSaatIni;
-                
-                if(data.keyAdmin){
-                    keyLoginSaatIni = data.keyAdmin;
+            if (data !== null) {
+                if (data.bentukSudut) {
+                    nilaiSudutSaatIni = data.bentukSudut;
+                    utamaContainer.style.borderRadius = nilaiSudutSaatIni;
                 }
-                if(data.linkUtama){
+                if (data.keyAdmin) keyLoginSaatIni = data.keyAdmin;
+                if (data.linkUtama) {
                     linkUtamaSaatIni = data.linkUtama;
                     document.getElementById("linkUtama").value = linkUtamaSaatIni;
                 }
+                if (typeof data.gambarLogin === "string") {
+                    gambarDataUrl = data.gambarLogin;
+                    namaFileGambarSaatIni = data.gambarNama || namaFileGambarSaatIni;
+                    renderLogoUtama(gambarDataUrl);
+                }
 
                 const tombolSudut = document.getElementById("sudutBtn");
-                const semuaOpsi = document.querySelectorAll(".custom-select-option");
-                semuaOpsi.forEach(el => {
-                    if(el.getAttribute("data-value") === nilaiSudutSaatIni) {
+                document.querySelectorAll(".custom-select-option").forEach(el => {
+                    if (el.getAttribute("data-value") === nilaiSudutSaatIni) {
                         tombolSudut.innerText = el.innerText;
                     }
                 });
@@ -516,15 +691,11 @@
         // MENU BAHASA
         const langToggle = document.getElementById("langToggle");
         const langMenu = document.getElementById("langMenu");
-        langToggle.addEventListener("click", function(){
-            if(langMenu.style.display === "block"){
-                langMenu.style.display = "none";
-            }else{
-                langMenu.style.display = "block";
-            }
+        langToggle.addEventListener("click", function() {
+            langMenu.style.display = langMenu.style.display === "block" ? "none" : "block";
         });
         document.querySelectorAll(".dropdown-option").forEach(el => {
-            el.addEventListener("click", function(){
+            el.addEventListener("click", function() {
                 bahasaSaatIni = this.getAttribute("data-lang");
                 localStorage.setItem("bahasaDipilih", bahasaSaatIni);
                 terapkanBahasa();
@@ -533,55 +704,42 @@
         });
 
         // TOMBOL PENGATURAN
-        document.getElementById("settingToggle").addEventListener("click", function(){
+        document.getElementById("settingToggle").addEventListener("click", function() {
             document.getElementById("keyInput").value = "";
             document.getElementById("modalLogin").style.display = "flex";
         });
-        function tutupModalLogin(){
-            document.getElementById("modalLogin").style.display = "none";
-        }
-        function tutupModalGetKey(){
-            document.getElementById("modalGetKey").style.display = "none";
-        }
-        function tutupModalPengaturan(){
-            document.getElementById("modalPengaturan").style.display = "none";
-        }
-        function bukaPengaturanDariGetKey(){
-            tutupModalGetKey();
-            document.getElementById("modalPengaturan").style.display = "flex";
-            maintToggle.disabled = false;
-        }
+        function tutupModalLogin() { document.getElementById("modalLogin").style.display = "none"; }
+        function tutupModalPengaturan() { document.getElementById("modalPengaturan").style.display = "none"; }
 
         // CEK KEY ADMIN
-        function cekKey(){
+        function cekKey() {
             const key = document.getElementById("keyInput").value;
-            if(key === keyLoginSaatIni){
+            if (key === keyLoginSaatIni) {
                 tutupModalLogin();
-                document.getElementById("modalGetKey").style.display = "flex";
-            }else{
+                draftGambarDataUrl = gambarDataUrl;
+                draftNamaFileGambar = namaFileGambarSaatIni;
+                fileGambarInput.value = "";
+                renderPreviewUpload(draftGambarDataUrl, draftNamaFileGambar);
+                document.getElementById("modalPengaturan").style.display = "flex";
+                maintToggle.disabled = false;
+            } else {
                 alert("Key salah!");
             }
         }
 
         // TOGGLE MAINTENANCE MODE
-        maintToggle.addEventListener("change", function(){
-            refMaintenance.update({
-                enabled: this.checked
-            });
+        maintToggle.addEventListener("change", function() {
+            refMaintenance.update({ enabled: this.checked });
         });
-        
+
         // CUSTOM SELECT BENTUK SUDUT
         const sudutBtn = document.getElementById("sudutBtn");
         const sudutDropdown = document.getElementById("sudutDropdown");
-        sudutBtn.addEventListener("click", function(){
-            if(sudutDropdown.style.display === "block"){
-                sudutDropdown.style.display = "none";
-            }else{
-                sudutDropdown.style.display = "block";
-            }
+        sudutBtn.addEventListener("click", function() {
+            sudutDropdown.style.display = sudutDropdown.style.display === "block" ? "none" : "block";
         });
         document.querySelectorAll(".custom-select-option").forEach(el => {
-            el.addEventListener("click", function(){
+            el.addEventListener("click", function() {
                 nilaiSudutSaatIni = this.getAttribute("data-value");
                 sudutBtn.innerText = this.innerText;
                 sudutDropdown.style.display = "none";
@@ -589,14 +747,32 @@
         });
 
         // SIMPAN PENGATURAN
-        function simpanPengaturan(){
+        function simpanPengaturan() {
             const keyAdminBaru = document.getElementById("keyAdminBaru").value;
             const inputLinkUtama = document.getElementById("linkUtama").value;
+
+            gambarDataUrl = draftGambarDataUrl;
+            namaFileGambarSaatIni = draftNamaFileGambar;
+            renderLogoUtama(gambarDataUrl);
+
+            try {
+                if (gambarDataUrl) {
+                    localStorage.setItem("loginGambarDataUrl", gambarDataUrl);
+                    localStorage.setItem("loginGambarNama", namaFileGambarSaatIni);
+                } else {
+                    localStorage.removeItem("loginGambarDataUrl");
+                    localStorage.removeItem("loginGambarNama");
+                }
+            } catch (_) {}
+
             refPengaturan.update({
                 bentukSudut: nilaiSudutSaatIni,
                 keyAdmin: keyAdminBaru || keyLoginSaatIni,
-                linkUtama: inputLinkUtama
+                linkUtama: inputLinkUtama,
+                gambarLogin: gambarDataUrl,
+                gambarNama: namaFileGambarSaatIni
             });
+            document.getElementById("keyAdminBaru").value = "";
             tutupModalPengaturan();
         }
 
@@ -608,7 +784,7 @@
         }
 
         // BUKA HALAMAN GET KEY
-        function bukaDapatkanKey(){
+        function bukaDapatkanKey() {
             database.ref("device_click_buka/" + deviceId).set({
                 clicked: true,
                 waktu: firebase.database.ServerValue.TIMESTAMP
@@ -629,7 +805,7 @@
         // PENCEGAHAN KLIK KANAN
         document.addEventListener('contextmenu', event => event.preventDefault());
         document.onkeydown = function(e) {
-            if(e.keyCode == 123) {
+            if (e.keyCode == 123) {
                 return false;
             }
         };
