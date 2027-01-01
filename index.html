@@ -2,7 +2,11 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Menu Login Encryptor</title>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -21,7 +25,18 @@
             --font-app: system-ui, -apple-system, 'Segoe UI', sans-serif;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            overscroll-behavior-y: contain;
+        }
 
         body {
             font-family: var(--font-app);
@@ -30,15 +45,19 @@
                 radial-gradient(480px 360px at 85% 92%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
                 linear-gradient(180deg, var(--bg-mid) 0%, var(--bg-bot) 100%);
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding:
+                max(20px, env(safe-area-inset-top))
+                max(20px, env(safe-area-inset-right))
+                max(20px, env(safe-area-inset-bottom))
+                max(20px, env(safe-area-inset-left));
             color: var(--text);
             overflow-x: hidden;
         }
 
-        /* Ambient subtle glow behind card */
         body::before {
             content: "";
             position: fixed;
@@ -98,6 +117,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            touch-action: manipulation;
         }
 
         .setting-btn {
@@ -137,9 +157,7 @@
             transition: background 0.15s ease;
         }
 
-        .dropdown-option:hover {
-            background: #f1f5f9;
-        }
+        .dropdown-option:hover { background: #f1f5f9; }
 
         .logo-box {
             width: 72px;
@@ -187,6 +205,7 @@
             cursor: pointer;
             position: relative;
             overflow: hidden;
+            touch-action: manipulation;
             box-shadow: 0 12px 24px -6px color-mix(in srgb, var(--accent) 45%, transparent);
             transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
         }
@@ -200,25 +219,14 @@
             transition: transform 0.55s ease;
         }
 
-        .btn:hover:not(:disabled)::after {
-            transform: translateX(100%);
-        }
-
+        .btn:hover:not(:disabled)::after { transform: translateX(100%); }
         .btn:hover:not(:disabled) {
             transform: translateY(-2px);
             box-shadow: 0 16px 28px -6px color-mix(in srgb, var(--accent) 55%, transparent);
             filter: brightness(1.03);
         }
-
-        .btn:active:not(:disabled) {
-            transform: translateY(0);
-        }
-
-        .btn:disabled {
-            background: #cbd5e1;
-            box-shadow: none;
-            cursor: not-allowed;
-        }
+        .btn:active:not(:disabled) { transform: translateY(0); }
+        .btn:disabled { background: #cbd5e1; box-shadow: none; cursor: not-allowed; }
 
         .footer {
             margin-top: 24px;
@@ -282,7 +290,11 @@
             align-items: center;
             justify-content: center;
             z-index: 99999;
-            padding: 16px;
+            padding:
+                max(16px, env(safe-area-inset-top))
+                max(16px, env(safe-area-inset-right))
+                max(16px, env(safe-area-inset-bottom))
+                max(16px, env(safe-area-inset-left));
         }
 
         .modal-box {
@@ -292,14 +304,14 @@
             padding: 24px 22px;
             max-width: 420px;
             width: 100%;
-            max-height: 88vh;
+            max-height: 88dvh;
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             position: relative;
             box-shadow: 0 32px 64px -12px rgba(0, 0, 0, 0.38);
             animation: cardEnter 0.25s ease;
         }
 
-        /* Clean custom scrollbar for settings modal */
         .modal-box::-webkit-scrollbar { width: 5px; }
         .modal-box::-webkit-scrollbar-track { background: transparent; }
         .modal-box::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
@@ -435,7 +447,7 @@
             margin-bottom: 12px;
             border: 1px solid var(--border);
             border-radius: 12px;
-            font-size: 13px;
+            font-size: 14px;
             background: var(--surface);
             color: var(--text);
             font-family: inherit;
@@ -499,6 +511,7 @@
             font-weight: 600;
             font-size: 13.5px;
             cursor: pointer;
+            touch-action: manipulation;
             transition: opacity 0.15s ease, transform 0.15s ease;
         }
 
@@ -869,6 +882,41 @@
     </div>
 
     <script>
+        // === HELPER AMAN UNTUK WEB & APK WEBVIEW ===
+        function safeStorageGet(key, fallback = "") {
+            try { return localStorage.getItem(key) ?? fallback; } catch (_) { return fallback; }
+        }
+        function safeStorageSet(key, value) {
+            try { localStorage.setItem(key, value); } catch (_) {}
+        }
+        function safeStorageRemove(key) {
+            try { localStorage.removeItem(key); } catch (_) {}
+        }
+
+        function isWebViewOrApk() {
+            const ua = navigator.userAgent || "";
+            return /wv|WebView|Android.*Version\/[\d.]+/i.test(ua) ||
+                   Boolean(window.Android || window.Capacitor || window.cordova);
+        }
+
+        function bukaLinkUniversal(url) {
+            if (!url) return;
+            if (isWebViewOrApk()) {
+                // Di APK WebView, window.open("_blank") sering diblokir.
+                // Jika memakai Cordova InAppBrowser, pakai _system jika tersedia.
+                if (window.cordova && window.cordova.InAppBrowser) {
+                    window.cordova.InAppBrowser.open(url, "_system");
+                    return;
+                }
+                window.location.href = url;
+            } else {
+                const win = window.open(url, "_blank", "noopener,noreferrer");
+                if (!win || win.closed || typeof win.closed === "undefined") {
+                    window.location.href = url;
+                }
+            }
+        }
+
         const firebaseConfig = {
             apiKey: "AIzaSyDJ7vrrXLGMZpUv6Gjo6mkeYz0u0X9bNZc",
             databaseURL: "https://awawagetkey-default-rtdb.asia-southeast1.firebasedatabase.app/"
@@ -921,7 +969,7 @@
         };
 
         // === STATE TERSIMPAN ===
-        let bahasaSaatIni = localStorage.getItem("bahasaDipilih") || "id";
+        let bahasaSaatIni = safeStorageGet("bahasaDipilih", "id");
         let nilaiSudutSaatIni = "24px";
         let keyLoginSaatIni = "@dmin102";
         let linkUtamaSaatIni = "https://move2link.co/GetKeyHostHtlV2";
@@ -941,8 +989,8 @@
         let hideLangSaatIni = false;
         let blockInspectSaatIni = true;
 
-        let gambarDataUrl = localStorage.getItem("loginGambarDataUrl") || "";
-        let namaFileGambarSaatIni = localStorage.getItem("loginGambarNama") || "";
+        let gambarDataUrl = safeStorageGet("loginGambarDataUrl", "");
+        let namaFileGambarSaatIni = safeStorageGet("loginGambarNama", "");
 
         // === DRAFT STATE ===
         let draftSudut = nilaiSudutSaatIni;
@@ -983,7 +1031,7 @@
         }
 
         function terapkanTampilanUtama() {
-            const t = terjemahan[bahasaSaatIni];
+            const t = terjemahan[bahasaSaatIni] || terjemahan.id;
             document.documentElement.style.setProperty("--font-app", FONT_MAP[fontKeySaatIni] || FONT_MAP.system);
             document.documentElement.style.setProperty("--accent", accentColorSaatIni);
             document.documentElement.style.setProperty("--accent-hover", darkenHex(accentColorSaatIni, 24));
@@ -1016,7 +1064,7 @@
         }
 
         function renderMiniPreview() {
-            const t = terjemahan[bahasaSaatIni];
+            const t = terjemahan[bahasaSaatIni] || terjemahan.id;
             const miniStage = document.getElementById("miniStage");
             const miniCard = document.getElementById("miniCard");
             const miniTitle = document.getElementById("miniTitle");
@@ -1238,7 +1286,7 @@
         document.querySelectorAll(".dropdown-option").forEach(el => {
             el.addEventListener("click", function() {
                 bahasaSaatIni = this.getAttribute("data-lang");
-                localStorage.setItem("bahasaDipilih", bahasaSaatIni);
+                safeStorageSet("bahasaDipilih", bahasaSaatIni);
                 terapkanTampilanUtama();
                 renderMiniPreview();
                 langMenu.style.display = "none";
@@ -1372,15 +1420,13 @@
             terapkanTampilanUtama();
             renderMiniPreview();
 
-            try {
-                if (gambarDataUrl) {
-                    localStorage.setItem("loginGambarDataUrl", gambarDataUrl);
-                    localStorage.setItem("loginGambarNama", namaFileGambarSaatIni);
-                } else {
-                    localStorage.removeItem("loginGambarDataUrl");
-                    localStorage.removeItem("loginGambarNama");
-                }
-            } catch (_) {}
+            if (gambarDataUrl) {
+                safeStorageSet("loginGambarDataUrl", gambarDataUrl);
+                safeStorageSet("loginGambarNama", namaFileGambarSaatIni);
+            } else {
+                safeStorageRemove("loginGambarDataUrl");
+                safeStorageRemove("loginGambarNama");
+            }
 
             refPengaturan.update({
                 bentukSudut: nilaiSudutSaatIni,
@@ -1446,10 +1492,10 @@
             });
         }
 
-        let deviceId = localStorage.getItem("uniqueDeviceId");
+        let deviceId = safeStorageGet("uniqueDeviceId", "");
         if (!deviceId) {
             deviceId = "DEVICE-" + Math.random().toString(36).substring(2, 15).toUpperCase();
-            localStorage.setItem("uniqueDeviceId", deviceId);
+            safeStorageSet("uniqueDeviceId", deviceId);
         }
 
         function bukaDapatkanKey() {
@@ -1463,7 +1509,7 @@
             const rawLink = document.getElementById("linkDapatkanKey").value.trim();
             const sep = rawLink.includes("?") ? "&" : "?";
             const finalLink = rawLink + sep + "bypass=1";
-            window.open(finalLink, "_blank");
+            bukaLinkUniversal(finalLink);
         }
 
         function bukaHalaman() {
@@ -1471,7 +1517,7 @@
                 clicked: true,
                 waktu: firebase.database.ServerValue.TIMESTAMP
             });
-            window.open(linkUtamaSaatIni, "_blank");
+            bukaLinkUniversal(linkUtamaSaatIni);
         }
 
         document.addEventListener("contextmenu", event => {
