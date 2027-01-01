@@ -21,7 +21,11 @@
             --accent: #2563eb;
             --accent-hover: #1d4ed8;
             --btn-text: #ffffff;
+            --btn-radius: 15px;
+            --btn-height: 48px;
             --font-app: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            --card-shadow: 0 32px 68px -18px rgba(0, 0, 0, 0.52);
+            --text-align-card: center;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -40,6 +44,16 @@
             padding: 20px;
             color: var(--text);
             overflow-x: hidden;
+        }
+
+        body.bg-grid::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 28px 28px;
+            pointer-events: none;
+            z-index: 0;
         }
 
         body::before {
@@ -62,11 +76,11 @@
             -webkit-backdrop-filter: blur(var(--card-blur));
             border: 1px solid rgba(255, 255, 255, 0.82);
             border-radius: 26px;
-            box-shadow: 0 32px 68px -18px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+            box-shadow: var(--card-shadow), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
             padding: 46px 28px 28px;
             max-width: 390px;
             width: 100%;
-            text-align: center;
+            text-align: var(--text-align-card);
             position: relative;
             z-index: 1;
             animation: cardEnter 0.42s cubic-bezier(0.16, 1, 0.3, 1);
@@ -74,10 +88,16 @@
         }
         .container.layout-compact { max-width: 345px; padding: 38px 22px 22px; }
         .container.layout-wide { max-width: 460px; padding: 48px 34px 30px; }
+        .container.no-anim { animation: none; }
+        .container.border-accent { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 
         @keyframes cardEnter {
             from { opacity: 0; transform: translateY(14px) scale(0.98); }
             to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 14px 26px -8px color-mix(in srgb, var(--accent) 48%, transparent); }
+            50% { box-shadow: 0 16px 34px -4px color-mix(in srgb, var(--accent) 75%, transparent); }
         }
 
         .status-pill {
@@ -114,20 +134,34 @@
             display: flex; align-items: center; justify-content: center; overflow: hidden;
             box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.22);
         }
+        .container.align-left .logo-box { margin-left: 0; }
+        .logo-box.circle { border-radius: 999px; }
+        .logo-box.square { border-radius: 12px; }
         .logo-emoji { font-size: 35px; line-height: 1; }
         .logo-img { width: 100%; height: 100%; object-fit: cover; display: none; }
 
         h2 { color: var(--text); font-size: 24px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.03em; }
-        .subtitle { color: var(--muted); font-size: 13.5px; line-height: 1.55; margin-bottom: 24px; padding: 0 6px; }
+        .subtitle { color: var(--muted); font-size: 13.5px; line-height: 1.55; margin-bottom: 20px; padding: 0 4px; }
+
+        .meta-chips {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 18px;
+        }
+        .container.align-left .meta-chips { justify-content: flex-start; }
+        .meta-chip {
+            font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+            background: rgba(15, 23, 42, 0.05); color: var(--muted); border: 1px solid var(--border);
+        }
 
         .btn {
-            width: 100%; padding: 14px 18px; border: none; border-radius: 15px;
+            width: 100%; min-height: var(--btn-height); padding: 12px 18px; border: none; border-radius: var(--btn-radius);
             background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
             color: var(--btn-text); font-size: 14.5px; font-weight: 600; cursor: pointer;
             position: relative; overflow: hidden; isolation: isolate;
             box-shadow: 0 14px 26px -8px color-mix(in srgb, var(--accent) 48%, transparent);
             transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
         }
+        .btn.outline { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); box-shadow: none; }
+        .btn.pulse { animation: pulseGlow 2.4s infinite ease-in-out; }
         .btn.shine::after {
             content: ""; position: absolute; inset: 0; pointer-events: none;
             background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.26) 50%, transparent 70%);
@@ -135,8 +169,16 @@
         }
         .btn.shine:hover:not(:disabled)::after { transform: translateX(100%); }
         .btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.03); }
-        .btn:disabled { background: #cbd5e1; box-shadow: none; cursor: not-allowed; }
-        .footer { margin-top: 22px; font-size: 11.5px; color: #94a3b8; }
+        .btn:disabled { background: #cbd5e1; color: #64748b; box-shadow: none; cursor: not-allowed; animation: none; }
+
+        .btn-secondary {
+            width: 100%; margin-top: 10px; padding: 10px 14px; border-radius: var(--btn-radius);
+            border: 1px solid var(--border); background: rgba(248, 250, 252, 0.8); color: var(--text);
+            font-size: 12.5px; font-weight: 600; cursor: pointer;
+        }
+        .btn-secondary:hover { background: #fff; }
+
+        .footer { margin-top: 20px; font-size: 11.5px; color: #94a3b8; }
 
         /* === MAINTENANCE === */
         .maintenance-overlay {
@@ -163,8 +205,8 @@
             z-index: 99999; padding: 16px;
         }
         .modal-box {
-            background: #fff; border-radius: 24px; max-width: 820px; width: 100%;
-            max-height: 90dvh; display: flex; flex-direction: column; overflow: hidden;
+            background: #fff; border-radius: 24px; max-width: 860px; width: 100%;
+            max-height: 92dvh; display: flex; flex-direction: column; overflow: hidden;
             isolation: isolate;
             box-shadow: 0 32px 72px -14px rgba(0, 0, 0, 0.45);
             animation: cardEnter 0.24s ease;
@@ -193,19 +235,19 @@
 
         .modal-footer {
             display: flex; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--border);
-            background: #f8fafc; position: relative; z-index: 3; flex-shrink: 0;
+            background: #f8fafc; position: relative; z-index: 3; flex-shrink: 0; flex-wrap: wrap;
         }
 
         /* === SETTINGS NAV & GRID === */
         .settings-tabs {
-            display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px;
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 16px;
             padding: 5px; background: var(--surface); border-radius: 14px; border: 1px solid var(--border);
         }
-        @media (max-width: 600px) { .settings-tabs { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 720px) { .settings-tabs { grid-template-columns: repeat(2, 1fr); } }
 
         .tab-btn {
-            padding: 9px 10px; border: none; border-radius: 10px; background: transparent;
-            color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; text-align: center;
+            padding: 9px 8px; border: none; border-radius: 10px; background: transparent;
+            color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer; text-align: center;
             white-space: nowrap;
         }
         .tab-btn.active { background: #fff; color: var(--text); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08); }
@@ -219,9 +261,7 @@
             background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
             padding: 12px; position: relative; z-index: 1;
         }
-        @media (min-width: 741px) {
-            .preview-card-wrap { position: sticky; top: 0; }
-        }
+        @media (min-width: 741px) { .preview-card-wrap { position: sticky; top: 0; } }
         .preview-banner { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
         .preview-badge { padding: 2px 8px; border-radius: 999px; background: #eef2ff; color: #1d4ed8; font-size: 10px; text-transform: none; }
 
@@ -307,6 +347,7 @@
 
         .status-box { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 16px; font-size: 13px; }
         .status-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; color: #d97706; }
+        .toast-note { font-size: 11.5px; color: #059669; font-weight: 600; min-height: 18px; margin-top: 6px; }
     </style>
 </head>
 <body>
@@ -342,7 +383,13 @@
         <h2 id="judul">Lanjutkan</h2>
         <p class="subtitle" id="subjudul">Klik tombol di bawah untuk melanjutkan</p>
 
+        <div class="meta-chips" id="metaChips">
+            <span class="meta-chip" id="chipVersion">v2.4</span>
+            <span class="meta-chip" id="chipDevice">ID Ready</span>
+        </div>
+
         <button type="button" class="btn shine" id="btnLanjutkan" onclick="bukaHalaman()">Buka</button>
+        <button type="button" class="btn-secondary" id="btnSecondary" onclick="bukaDapatkanKey()">🔑 Dapatkan Key</button>
 
         <div class="footer" id="footerText">© 2027 Semua Hak Dilindungi</div>
     </div>
@@ -374,13 +421,13 @@
         </div>
     </div>
 
-    <!-- MODAL PENGATURAN RAPI -->
+    <!-- MODAL PENGATURAN -->
     <div class="modal-overlay" id="modalPengaturan">
         <div class="modal-box">
             <div class="modal-header">
                 <div>
                     <h3 id="pengaturanJudul">Menu Pengaturan</h3>
-                    <div class="modal-sub">Perubahan draft tampil di preview sebelum disinkronkan ke Firebase</div>
+                    <div class="modal-sub">5 kategori pengaturan lengkap dengan live preview & sinkron Firebase</div>
                 </div>
                 <button type="button" class="close-top-btn" onclick="tutupModalPengaturan()">✕</button>
             </div>
@@ -388,7 +435,8 @@
             <div class="modal-body">
                 <div class="settings-tabs" id="settingsTabs">
                     <button type="button" class="tab-btn active" data-tab="tampilan">🎨 Tampilan</button>
-                    <button type="button" class="tab-btn" data-tab="teks">✍️ Teks & Bahasa</button>
+                    <button type="button" class="tab-btn" data-tab="tombol">🔘 Tombol</button>
+                    <button type="button" class="tab-btn" data-tab="teks">✍️ Teks</button>
                     <button type="button" class="tab-btn" data-tab="link">🔗 Link & Keamanan</button>
                     <button type="button" class="tab-btn" data-tab="backup">☁️ Device & JSON</button>
                 </div>
@@ -445,11 +493,29 @@
                                         <input type="text" id="logoEmojiInput" value="🚀" maxlength="6">
                                     </div>
                                     <div>
+                                        <span class="field-label">Bentuk Logo</span>
+                                        <select id="logoShapeSelect">
+                                            <option value="rounded">Rounded (22px)</option>
+                                            <option value="circle">Lingkaran</option>
+                                            <option value="square">Kotak (12px)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="grid-2">
+                                    <div>
                                         <span class="field-label">Layout Kartu</span>
                                         <select id="layoutSelect">
                                             <option value="card">Standar (390px)</option>
                                             <option value="compact">Compact (345px)</option>
                                             <option value="wide">Lebar (460px)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <span class="field-label">Perataan Teks</span>
+                                        <select id="alignSelect">
+                                            <option value="center">Tengah</option>
+                                            <option value="left">Rata Kiri</option>
                                         </select>
                                     </div>
                                 </div>
@@ -490,7 +556,7 @@
                             </div>
 
                             <div class="panel-card">
-                                <div class="section-title">Preset & Warna</div>
+                                <div class="section-title">Preset, Warna & Latar</div>
                                 <div class="preset-row">
                                     <button type="button" class="preset-chip" onclick="terapkanPreset('blue')">🔵 Biru</button>
                                     <button type="button" class="preset-chip" onclick="terapkanPreset('emerald')">🟢 Hijau</button>
@@ -506,10 +572,64 @@
                                     <div class="color-row"><span>BG Atas</span><input type="color" id="bgTopInput" value="#1d4ed8"></div>
                                     <div class="color-row"><span>BG Tengah</span><input type="color" id="bgMidInput" value="#0f172a"></div>
                                 </div>
+                                <div class="toggle-wrap" style="margin-top:8px;">
+                                    <span class="toggle-label">Grid Halus di Background</span>
+                                    <label class="toggle-switch"><input type="checkbox" id="bgGridToggle"><span class="toggle-slider"></span></label>
+                                </div>
+                                <div class="toggle-wrap">
+                                    <span class="toggle-label">Border Kartu Warna Aksen</span>
+                                    <label class="toggle-switch"><input type="checkbox" id="borderAccentToggle"><span class="toggle-slider"></span></label>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- TAB 2: TEKS & BAHASA -->
+                        <!-- TAB 2: TOMBOL -->
+                        <div class="tab-panel" id="tab-tombol">
+                            <div class="panel-card">
+                                <div class="section-title">Gaya Tombol Utama</div>
+                                <div class="grid-2">
+                                    <div>
+                                        <span class="field-label">Varian Tombol</span>
+                                        <select id="btnVariantSelect">
+                                            <option value="solid">Gradient Solid</option>
+                                            <option value="outline">Outline</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <span class="field-label">Radius Tombol</span>
+                                        <select id="btnRadiusSelect">
+                                            <option value="15px">Standar (15px)</option>
+                                            <option value="999px">Pill / Kapsul</option>
+                                            <option value="8px">Tegas (8px)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <span class="field-label">Tinggi Tombol: <span id="btnHeightVal">48px</span></span>
+                                <input type="range" id="btnHeightInput" min="40" max="60" value="48">
+                            </div>
+
+                            <div class="panel-card">
+                                <div class="section-title">Efek & Tombol Kedua</div>
+                                <div class="toggle-wrap">
+                                    <span class="toggle-label">Efek Kilau Tombol (Shine)</span>
+                                    <label class="toggle-switch"><input type="checkbox" id="btnShineToggle" checked><span class="toggle-slider"></span></label>
+                                </div>
+                                <div class="toggle-wrap">
+                                    <span class="toggle-label">Animasi Denyut (Pulse)</span>
+                                    <label class="toggle-switch"><input type="checkbox" id="btnPulseToggle"><span class="toggle-slider"></span></label>
+                                </div>
+                                <div class="toggle-wrap">
+                                    <span class="toggle-label">Tampilkan Tombol Dapatkan Key</span>
+                                    <label class="toggle-switch"><input type="checkbox" id="showSecondaryBtnToggle" checked><span class="toggle-slider"></span></label>
+                                </div>
+                                <div class="toggle-wrap">
+                                    <span class="toggle-label">Matikan Animasi Masuk Kartu</span>
+                                    <label class="toggle-switch"><input type="checkbox" id="noAnimToggle"><span class="toggle-slider"></span></label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 3: TEKS -->
                         <div class="tab-panel" id="tab-teks">
                             <div class="panel-card">
                                 <div class="section-title">Status & Badge</div>
@@ -535,19 +655,27 @@
                             </div>
 
                             <div class="panel-card">
-                                <div class="section-title">Konten Halaman</div>
+                                <div class="section-title">Konten & Chip Info</div>
                                 <span class="field-label">Judul Custom (kosong = ikut bahasa)</span>
                                 <input type="text" id="customJudulInput" placeholder="Contoh: Verifikasi Akses">
                                 <span class="field-label">Subjudul Custom</span>
                                 <input type="text" id="customSubjudulInput" placeholder="Contoh: Selesaikan langkah berikut">
                                 <div class="grid-2">
-                                    <div><span class="field-label">Teks Tombol</span><input type="text" id="customBtnInput" placeholder="Buka"></div>
+                                    <div><span class="field-label">Teks Tombol Utama</span><input type="text" id="customBtnInput" placeholder="Buka"></div>
+                                    <div><span class="field-label">Teks Tombol Kedua</span><input type="text" id="customSecondaryBtnInput" value="🔑 Dapatkan Key"></div>
+                                </div>
+                                <div class="grid-2">
+                                    <div><span class="field-label">Label Versi (Chip)</span><input type="text" id="versionChipInput" value="v2.4" maxlength="14"></div>
                                     <div><span class="field-label">Teks Footer</span><input type="text" id="customFooterInput" value="© 2027 Semua Hak Dilindungi"></div>
                                 </div>
                             </div>
 
                             <div class="panel-card">
                                 <div class="section-title">Visibilitas Elemen</div>
+                                <div class="toggle-wrap">
+                                    <span class="toggle-label">Tampilkan Chip Versi & Device</span>
+                                    <label class="toggle-switch"><input type="checkbox" id="showChipsToggle" checked><span class="toggle-slider"></span></label>
+                                </div>
                                 <div class="toggle-wrap">
                                     <span class="toggle-label">Sembunyikan Badge Status</span>
                                     <label class="toggle-switch"><input type="checkbox" id="hideBadgeToggle"><span class="toggle-slider"></span></label>
@@ -563,7 +691,7 @@
                             </div>
                         </div>
 
-                        <!-- TAB 3: LINK & KEAMANAN -->
+                        <!-- TAB 4: LINK & KEAMANAN -->
                         <div class="tab-panel" id="tab-link">
                             <div class="panel-card">
                                 <div class="section-title">Konfigurasi Link</div>
@@ -590,14 +718,14 @@
                             </div>
 
                             <div class="panel-card">
-                                <div class="section-title">Efek & Proteksi</div>
-                                <div class="toggle-wrap">
-                                    <span class="toggle-label">Efek Kilau Tombol (Shine)</span>
-                                    <label class="toggle-switch"><input type="checkbox" id="btnShineToggle" checked><span class="toggle-slider"></span></label>
-                                </div>
+                                <div class="section-title">Proteksi & Log</div>
                                 <div class="toggle-wrap">
                                     <span class="toggle-label">Tambah Parameter ?bypass=1</span>
                                     <label class="toggle-switch"><input type="checkbox" id="autoBypassToggle" checked><span class="toggle-slider"></span></label>
+                                </div>
+                                <div class="toggle-wrap">
+                                    <span class="toggle-label">Catat Klik ke Firebase</span>
+                                    <label class="toggle-switch"><input type="checkbox" id="logClicksToggle" checked><span class="toggle-slider"></span></label>
                                 </div>
                                 <div class="toggle-wrap">
                                     <span class="toggle-label">Blokir Klik Kanan & F12</span>
@@ -606,7 +734,7 @@
                             </div>
                         </div>
 
-                        <!-- TAB 4: DEVICE & JSON -->
+                        <!-- TAB 5: DEVICE & JSON -->
                         <div class="tab-panel" id="tab-backup">
                             <div class="panel-card">
                                 <div class="section-title">Device ID</div>
@@ -624,6 +752,7 @@
                                     <button type="button" class="modal-btn btn-soft" onclick="importJson()">⬆️ Import JSON</button>
                                 </div>
                                 <textarea id="jsonBox" placeholder='{"bentukSudut":"26px",...}'></textarea>
+                                <div class="toast-note" id="backupNote"></div>
                             </div>
                         </div>
                     </div>
@@ -663,13 +792,18 @@
 
         let bahasaSaatIni = localStorage.getItem("bahasaDipilih") || "id";
         let state = {
-            bentukSudut: "26px", layoutMode: "card", cardOpacity: 94, cardBlur: 22,
+            bentukSudut: "26px", layoutMode: "card", alignMode: "center", logoShape: "rounded",
+            cardOpacity: 94, cardBlur: 22, bgGrid: false, borderAccent: false,
+            btnVariant: "solid", btnRadius: "15px", btnHeight: 48, btnShine: true, btnPulse: false,
+            showSecondaryBtn: true, noAnim: false,
             keyAdmin: "@dmin102", linkUtama: "https://move2link.co/GetKeyHostHtlV2",
             linkDapatkanKey: "https://awawaupyy-web.github.io/Awawagetkey.github.io/", linkTarget: "_blank",
             fontFamily: "system", titleSize: "24px", accentColor: "#2563eb", btnTextColor: "#ffffff",
             bgTop: "#1d4ed8", bgMid: "#0f172a", logoEmoji: "🚀", badgeText: "ENCRYPTOR",
-            customJudul: "", customSubjudul: "", customBtn: "", customFooter: "© 2027 Semua Hak Dilindungi",
-            hideBadge: false, hideLang: false, hideFooter: false, btnShine: true, autoBypass: true, blockInspect: true,
+            customJudul: "", customSubjudul: "", customBtn: "", customSecondaryBtn: "🔑 Dapatkan Key",
+            versionChip: "v2.4", showChips: true, customFooter: "© 2027 Semua Hak Dilindungi",
+            hideBadge: false, hideLang: false, hideFooter: false,
+            autoBypass: true, logClicks: true, blockInspect: true,
             gambarLogin: localStorage.getItem("loginGambarDataUrl") || "",
             gambarNama: localStorage.getItem("loginGambarNama") || ""
         };
@@ -679,8 +813,10 @@
         const utamaContainer = document.getElementById("utamaContainer");
         const maintenanceOverlay = document.getElementById("maintenanceOverlay");
         const btnLanjutkan = document.getElementById("btnLanjutkan");
+        const btnSecondary = document.getElementById("btnSecondary");
         const maintToggle = document.getElementById("maintToggle");
         const maintStatusText = document.getElementById("maintStatusText");
+        const logoBox = document.getElementById("logoBox");
         const logoImg = document.getElementById("logoImg"), logoEmoji = document.getElementById("logoEmoji");
         const thumbImg = document.getElementById("thumbImg"), thumbEmoji = document.getElementById("thumbEmoji");
         const namaFileEl = document.getElementById("namaFileGambar"), fileGambarInput = document.getElementById("fileGambar");
@@ -706,19 +842,39 @@
             root.setProperty("--accent", state.accentColor);
             root.setProperty("--accent-hover", darkenHex(state.accentColor, 24));
             root.setProperty("--btn-text", state.btnTextColor);
+            root.setProperty("--btn-radius", state.btnRadius);
+            root.setProperty("--btn-height", state.btnHeight + "px");
             root.setProperty("--bg-top", state.bgTop);
             root.setProperty("--bg-mid", state.bgMid);
             root.setProperty("--card", hexToRgba("#ffffff", state.cardOpacity / 100));
             root.setProperty("--card-blur", state.cardBlur + "px");
+            root.setProperty("--text-align-card", state.alignMode === "left" ? "left" : "center");
 
-            utamaContainer.className = "container layout-" + state.layoutMode;
+            document.body.classList.toggle("bg-grid", Boolean(state.bgGrid));
+
+            utamaContainer.className = "container layout-" + state.layoutMode +
+                (state.alignMode === "left" ? " align-left" : "") +
+                (state.noAnim ? " no-anim" : "") +
+                (state.borderAccent ? " border-accent" : "");
             utamaContainer.style.borderRadius = state.bentukSudut;
+
+            logoBox.className = "logo-box" + (state.logoShape === "circle" ? " circle" : state.logoShape === "square" ? " square" : "");
 
             document.getElementById("statusBadge").style.display = state.hideBadge ? "none" : "inline-flex";
             document.getElementById("statusBadgeText").innerText = state.badgeText || "ENCRYPTOR";
             document.getElementById("langWrap").style.display = state.hideLang ? "none" : "block";
             document.getElementById("footerText").style.display = state.hideFooter ? "none" : "block";
-            btnLanjutkan.classList.toggle("shine", Boolean(state.btnShine));
+
+            document.getElementById("metaChips").style.display = state.showChips ? "flex" : "none";
+            document.getElementById("chipVersion").innerText = state.versionChip || "v2.4";
+            document.getElementById("chipDevice").innerText = deviceId.slice(0, 12);
+
+            btnLanjutkan.className = "btn" +
+                (state.btnVariant === "outline" ? " outline" : "") +
+                (state.btnShine ? " shine" : "") +
+                (state.btnPulse ? " pulse" : "");
+            btnSecondary.style.display = state.showSecondaryBtn ? "block" : "none";
+            btnSecondary.innerText = state.customSecondaryBtn.trim() || "🔑 Dapatkan Key";
 
             const judulEl = document.getElementById("judul");
             judulEl.style.fontSize = state.titleSize;
@@ -746,6 +902,7 @@
             miniCard.style.borderRadius = draft.bentukSudut;
             miniCard.style.background = hexToRgba("#ffffff", draft.cardOpacity / 100);
             miniCard.style.fontFamily = FONT_MAP[draft.fontFamily] || FONT_MAP.system;
+            miniCard.style.textAlign = draft.alignMode === "left" ? "left" : "center";
 
             const miniBadge = document.getElementById("miniBadge");
             miniBadge.style.display = draft.hideBadge ? "none" : "inline-block";
@@ -761,8 +918,16 @@
 
             const miniBtn = document.getElementById("miniBtn");
             miniBtn.innerText = draft.customBtn.trim() || t.btnBuka;
-            miniBtn.style.background = `linear-gradient(135deg, ${draft.accentColor} 0%, ${darkenHex(draft.accentColor, 24)} 100%)`;
-            miniBtn.style.color = draft.btnTextColor;
+            miniBtn.style.borderRadius = draft.btnRadius === "999px" ? "999px" : "10px";
+            if (draft.btnVariant === "outline") {
+                miniBtn.style.background = "transparent";
+                miniBtn.style.border = `1.5px solid ${draft.accentColor}`;
+                miniBtn.style.color = draft.accentColor;
+            } else {
+                miniBtn.style.background = `linear-gradient(135deg, ${draft.accentColor} 0%, ${darkenHex(draft.accentColor, 24)} 100%)`;
+                miniBtn.style.border = "none";
+                miniBtn.style.color = draft.btnTextColor;
+            }
 
             const miniFooter = document.getElementById("miniFooter");
             miniFooter.style.display = draft.hideFooter ? "none" : "block";
@@ -828,18 +993,26 @@
         });
 
         const bindings = [
-            ["logoEmojiInput", "logoEmoji", "input"], ["layoutSelect", "layoutMode", "change"],
+            ["logoEmojiInput", "logoEmoji", "input"], ["logoShapeSelect", "logoShape", "change"],
+            ["layoutSelect", "layoutMode", "change"], ["alignSelect", "alignMode", "change"],
             ["sudutSelect", "bentukSudut", "change"], ["fontSelect", "fontFamily", "change"],
             ["opacityInput", "cardOpacity", "input"], ["blurInput", "cardBlur", "input"],
+            ["bgGridToggle", "bgGrid", "change"], ["borderAccentToggle", "borderAccent", "change"],
+            ["btnVariantSelect", "btnVariant", "change"], ["btnRadiusSelect", "btnRadius", "change"],
+            ["btnHeightInput", "btnHeight", "input"], ["btnShineToggle", "btnShine", "change"],
+            ["btnPulseToggle", "btnPulse", "change"], ["showSecondaryBtnToggle", "showSecondaryBtn", "change"],
+            ["noAnimToggle", "noAnim", "change"],
             ["accentColorInput", "accentColor", "input"], ["btnTextInput", "btnTextColor", "input"],
             ["bgTopInput", "bgTop", "input"], ["bgMidInput", "bgMid", "input"],
             ["badgeTextInput", "badgeText", "input"], ["titleSizeSelect", "titleSize", "change"],
             ["customJudulInput", "customJudul", "input"], ["customSubjudulInput", "customSubjudul", "input"],
-            ["customBtnInput", "customBtn", "input"], ["customFooterInput", "customFooter", "input"],
+            ["customBtnInput", "customBtn", "input"], ["customSecondaryBtnInput", "customSecondaryBtn", "input"],
+            ["versionChipInput", "versionChip", "input"], ["showChipsToggle", "showChips", "change"],
+            ["customFooterInput", "customFooter", "input"],
             ["hideBadgeToggle", "hideBadge", "change"], ["hideLangToggle", "hideLang", "change"],
             ["hideFooterToggle", "hideFooter", "change"], ["linkDapatkanKey", "linkDapatkanKey", "input"],
             ["linkUtama", "linkUtama", "input"], ["linkTargetSelect", "linkTarget", "change"],
-            ["btnShineToggle", "btnShine", "change"], ["autoBypassToggle", "autoBypass", "change"],
+            ["autoBypassToggle", "autoBypass", "change"], ["logClicksToggle", "logClicks", "change"],
             ["blockInspectToggle", "blockInspect", "change"]
         ];
         bindings.forEach(([id, key, evt]) => {
@@ -848,6 +1021,7 @@
                 draft[key] = el.type === "checkbox" ? el.checked : (el.type === "range" ? Number(el.value) : el.value);
                 document.getElementById("opacityVal").innerText = draft.cardOpacity + "%";
                 document.getElementById("blurVal").innerText = draft.cardBlur + "px";
+                document.getElementById("btnHeightVal").innerText = draft.btnHeight + "px";
                 if (!draft.gambarLogin) thumbEmoji.innerText = draft.logoEmoji || "🚀";
                 renderMiniPreview();
             });
@@ -864,7 +1038,9 @@
             });
             document.getElementById("opacityVal").innerText = draft.cardOpacity + "%";
             document.getElementById("blurVal").innerText = draft.cardBlur + "px";
+            document.getElementById("btnHeightVal").innerText = draft.btnHeight + "px";
             document.getElementById("deviceIdDisplay").value = deviceId;
+            document.getElementById("backupNote").innerText = "";
             renderMiniPreview();
         }
 
@@ -930,35 +1106,43 @@
         function resetPengaturan() {
             if (!confirm("Kembalikan semua pengaturan ke awal?")) return;
             const keepKey = state.keyAdmin;
-            state = { ...state, bentukSudut: "26px", layoutMode: "card", cardOpacity: 94, cardBlur: 22, fontFamily: "system", titleSize: "24px", accentColor: "#2563eb", btnTextColor: "#ffffff", bgTop: "#1d4ed8", bgMid: "#0f172a", logoEmoji: "🚀", badgeText: "ENCRYPTOR", customJudul: "", customSubjudul: "", customBtn: "", customFooter: "© 2027 Semua Hak Dilindungi", hideBadge: false, hideLang: false, hideFooter: false, btnShine: true, autoBypass: true, blockInspect: true, gambarLogin: "", gambarNama: "", keyAdmin: keepKey };
+            state = { ...state, bentukSudut: "26px", layoutMode: "card", alignMode: "center", logoShape: "rounded", cardOpacity: 94, cardBlur: 22, bgGrid: false, borderAccent: false, btnVariant: "solid", btnRadius: "15px", btnHeight: 48, btnShine: true, btnPulse: false, showSecondaryBtn: true, noAnim: false, fontFamily: "system", titleSize: "24px", accentColor: "#2563eb", btnTextColor: "#ffffff", bgTop: "#1d4ed8", bgMid: "#0f172a", logoEmoji: "🚀", badgeText: "ENCRYPTOR", customJudul: "", customSubjudul: "", customBtn: "", customSecondaryBtn: "🔑 Dapatkan Key", versionChip: "v2.4", showChips: true, customFooter: "© 2027 Semua Hak Dilindungi", hideBadge: false, hideLang: false, hideFooter: false, autoBypass: true, logClicks: true, blockInspect: true, gambarLogin: "", gambarNama: "", keyAdmin: keepKey };
             sinkronkanDraft(); terapkanTampilanUtama(); refPengaturan.update(state);
         }
 
-        function exportJson() { document.getElementById("jsonBox").value = JSON.stringify(draft, null, 2); }
+        function exportJson() {
+            document.getElementById("jsonBox").value = JSON.stringify(draft, null, 2);
+            document.getElementById("backupNote").innerText = "JSON draft berhasil di-export.";
+        }
         function importJson() {
             try {
                 const parsed = JSON.parse(document.getElementById("jsonBox").value);
                 draft = { ...draft, ...parsed };
                 sinkronkanDraft();
-            } catch (_) { alert("JSON tidak valid!"); }
+                document.getElementById("backupNote").innerText = "JSON berhasil di-import ke draft.";
+            } catch (_) { document.getElementById("backupNote").innerText = "JSON tidak valid!"; }
         }
 
         let deviceId = localStorage.getItem("uniqueDeviceId");
         if (!deviceId) { deviceId = "DEVICE-" + Math.random().toString(36).substring(2, 15).toUpperCase(); localStorage.setItem("uniqueDeviceId", deviceId); }
-        function salinDeviceId() { navigator.clipboard?.writeText(deviceId); alert("Device ID disalin!"); }
-        function regenerasiDeviceId() { deviceId = "DEVICE-" + Math.random().toString(36).substring(2, 15).toUpperCase(); localStorage.setItem("uniqueDeviceId", deviceId); document.getElementById("deviceIdDisplay").value = deviceId; }
+        function salinDeviceId() { navigator.clipboard?.writeText(deviceId); document.getElementById("backupNote").innerText = "Device ID disalin."; }
+        function regenerasiDeviceId() { deviceId = "DEVICE-" + Math.random().toString(36).substring(2, 15).toUpperCase(); localStorage.setItem("uniqueDeviceId", deviceId); document.getElementById("deviceIdDisplay").value = deviceId; terapkanTampilanUtama(); }
 
         function bukaDapatkanKey() {
-            const payload = { clicked: true, waktu: firebase.database.ServerValue.TIMESTAMP };
-            database.ref("device_click_buka/" + deviceId).set(payload);
-            database.ref("device_click_getkey/" + deviceId).set(payload);
+            if (state.logClicks) {
+                const payload = { clicked: true, waktu: firebase.database.ServerValue.TIMESTAMP };
+                database.ref("device_click_buka/" + deviceId).set(payload);
+                database.ref("device_click_getkey/" + deviceId).set(payload);
+            }
             const rawLink = document.getElementById("linkDapatkanKey").value.trim();
             const finalLink = draft.autoBypass ? rawLink + (rawLink.includes("?") ? "&" : "?") + "bypass=1" : rawLink;
             window.open(finalLink, draft.linkTarget || "_blank");
         }
 
         function bukaHalaman() {
-            database.ref("device_click_buka/" + deviceId).set({ clicked: true, waktu: firebase.database.ServerValue.TIMESTAMP });
+            if (state.logClicks) {
+                database.ref("device_click_buka/" + deviceId).set({ clicked: true, waktu: firebase.database.ServerValue.TIMESTAMP });
+            }
             window.open(state.linkUtama, state.linkTarget || "_blank");
         }
 
