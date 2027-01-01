@@ -676,6 +676,12 @@
         let draft = { ...state };
         let maintenanceEnabled = false, loginTarget = "main";
 
+        let deviceId = localStorage.getItem("uniqueDeviceId");
+        if (!deviceId) {
+            deviceId = "DEVICE-" + Math.random().toString(36).substring(2, 15).toUpperCase();
+            localStorage.setItem("uniqueDeviceId", deviceId);
+        }
+
         const utamaContainer = document.getElementById("utamaContainer");
         const maintenanceOverlay = document.getElementById("maintenanceOverlay");
         const btnLanjutkan = document.getElementById("btnLanjutkan");
@@ -895,6 +901,39 @@
             terapkanTampilanUtama(); renderMiniPreview(); langMenu.style.display = "none";
         }));
 
+        function tandaiAksesGetKey(sumber) {
+            const exp = Date.now() + 5 * 60 * 1000;
+            const flag = JSON.stringify({ ok: true, from: sumber, deviceId, exp });
+            try {
+                sessionStorage.setItem("awawa_from_login", flag);
+                localStorage.setItem("awawa_from_login", flag);
+            } catch (_) {}
+
+            const payload = {
+                clicked: true,
+                source: sumber,
+                deviceId: deviceId,
+                waktu: firebase.database.ServerValue.TIMESTAMP
+            };
+
+            return Promise.all([
+                database.ref("device_click_buka/" + deviceId).set(payload),
+                database.ref("device_click_getkey/" + deviceId).set(payload)
+            ]).catch(() => {});
+        }
+
+        function buatLinkGetKey(rawLink) {
+            const clean = (rawLink || "").trim();
+            if (!clean) return "";
+            const url = new URL(clean, window.location.href);
+            url.searchParams.set("deviceId", deviceId);
+            url.searchParams.set("from", "login");
+            if (draft.autoBypass) {
+                url.searchParams.set("bypass", "1");
+            }
+            return url.toString();
+        }
+
         function bukaLogin(t) { loginTarget = t; document.getElementById("keyInput").value = ""; document.getElementById("modalLogin").style.display = "flex"; setTimeout(() => document.getElementById("keyInput").focus(), 100); }
         document.getElementById("settingToggle").addEventListener("click", () => bukaLogin("main"));
         document.getElementById("maintSettingBtn").addEventListener("click", () => bukaLogin("maint_only"));
@@ -905,6 +944,7 @@
 
         function cekKey() {
             if (document.getElementById("keyInput").value === state.keyAdmin) {
+                tandaiAksesGetKey("admin_login");
                 tutupModalLogin();
                 if (loginTarget === "maint_only") { maintStatusText.innerText = `enabled: ${maintenanceEnabled}`; document.getElementById("modalMaintSetting").style.display = "flex"; }
                 else { sinkronkanDraft(); document.getElementById("modalPengaturan").style.display = "flex"; maintToggle.disabled = false; }
@@ -943,18 +983,22 @@
             } catch (_) { alert("JSON tidak valid!"); }
         }
 
-        let deviceId = localStorage.getItem("uniqueDeviceId");
-        if (!deviceId) { deviceId = "DEVICE-" + Math.random().toString(36).substring(2, 15).toUpperCase(); localStorage.setItem("uniqueDeviceId", deviceId); }
         function salinDeviceId() { navigator.clipboard?.writeText(deviceId); alert("Device ID disalin!"); }
         function regenerasiDeviceId() { deviceId = "DEVICE-" + Math.random().toString(36).substring(2, 15).toUpperCase(); localStorage.setItem("uniqueDeviceId", deviceId); document.getElementById("deviceIdDisplay").value = deviceId; }
 
         function bukaDapatkanKey() {
-            const payload = { clicked: true, waktu: firebase.database.ServerValue.TIMESTAMP };
-            database.ref("device_click_buka/" + deviceId).set(payload);
-            database.ref("device_click_getkey/" + deviceId).set(payload);
             const rawLink = document.getElementById("linkDapatkanKey").value.trim();
-            const finalLink = draft.autoBypass ? rawLink + (rawLink.includes("?") ? "&" : "?") + "bypass=1" : rawLink;
-            window.open(finalLink, draft.linkTarget || "_blank");
+            const finalLink = buatLinkGetKey(rawLink);
+            const target = draft.linkTarget || "_blank";
+
+            const win = target === "_blank" ? window.open("", "_blank") : null;
+            tandaiAksesGetKey("open_button").finally(() => {
+                if (win) {
+                    win.location.href = finalLink;
+                } else {
+                    window.open(finalLink, target);
+                }
+            });
         }
 
         function bukaHalaman() {
